@@ -214,7 +214,7 @@ function CakesCatalogInner() {
                 >
                   <div className="flip-inner">
                     <div className="flip-face flip-front">
-                      <img src={p.image} alt={p.name} decoding="async" />
+                      <img src={p.image} alt={p.name} loading="lazy" decoding="async" />
                       <div className="flip-front-overlay">
                         <span className="flip-hint-pill">Flip ↻</span>
                         <div>
@@ -256,7 +256,7 @@ function CakesCatalogInner() {
                 <article key={p.id} className="polaroid-card" onClick={() => openCustomize(p)}>
                   <div className="polaroid-tape" aria-hidden="true" />
                   <div className="polaroid-media">
-                    <img src={p.image} alt={p.name} decoding="async" />
+                    <img src={p.image} alt={p.name} loading="lazy" decoding="async" />
                   </div>
                   <div className="polaroid-caption">
                     <h3>{p.name}</h3>
@@ -273,7 +273,7 @@ function CakesCatalogInner() {
               {filteredProducts.map((p) => (
                 <article key={p.id} className="cake-pedestal-card" onClick={() => openCustomize(p)}>
                   <div className="pedestal-plate">
-                    <img src={p.image} alt={p.name} decoding="async" />
+                    <img src={p.image} alt={p.name} loading="lazy" decoding="async" />
                   </div>
                   <h3>{p.name}</h3>
                   <p>{p.variantType === "icing" ? "500 gm / 1 kg · Icing choice" : p.variantType === "eggless-only" ? "Pure Eggless" : "Egg & Eggless · 4 Hrs"}</p>
@@ -288,7 +288,7 @@ function CakesCatalogInner() {
             <div className="glass-grid">
               {filteredProducts.map((p) => (
                 <article key={p.id} className="glass-poster" onClick={() => openCustomize(p)}>
-                  <img src={p.image} alt={p.name} decoding="async" />
+                  <img src={p.image} alt={p.name} loading="lazy" decoding="async" />
                   <span className="glass-badge-top">{getCakeBadge(p)}</span>
                   <div className="glass-float-panel">
                     <div>
@@ -306,7 +306,7 @@ function CakesCatalogInner() {
                 <article key={p.id} className="ribbon-card" onClick={() => openCustomize(p)}>
                   <div className="ribbon-inner">
                     <div className="ribbon-media">
-                      <img src={p.image} alt={p.name} decoding="async" />
+                      <img src={p.image} alt={p.name} loading="lazy" decoding="async" />
                       <span className="corner-price-ribbon">{formatINR(p.minPrice)}</span>
                     </div>
                     <div className="ribbon-body">

@@ -305,7 +305,7 @@ export default function CartProvider({ children }) {
             <div>
               <div className="footer-brand">
                 <div className="footer-logo-wrap">
-                  <img src={BRAND.logoFooter} alt="Call For Cake Footer Logo" />
+                  <img src={BRAND.logoFooter} alt="Call For Cake Footer Logo" loading="lazy" decoding="async" />
                 </div>
                 <div>
                   <div style={{ fontFamily: "var(--font-serif)", fontSize: "1.4rem", fontWeight: 600 }}>
@@ -538,7 +538,7 @@ export default function CartProvider({ children }) {
           ) : (
             cart.map((item, idx) => (
               <div key={item.key} className="cart-item">
-                <img src={item.image} alt={item.name} />
+                <img src={item.image} alt={item.name} loading="lazy" decoding="async" />
                 <div>
                   <h4 style={{ fontSize: "1.02rem" }}>{item.name}</h4>
                   <div className="cart-item-meta">

@@ -184,7 +184,7 @@ export default function HomePage() {
                           else setDeckIndex(idx);
                         }}
                       >
-                        <img src={p.image} alt={p.name} />
+                        <img src={p.image} alt={p.name} decoding="async" fetchPriority={pos === 0 ? "high" : "low"} />
                         <span className="deck-top-tag">
                           {p.category === "christmas" ? "Holiday Special" : "4 Hrs Delivery"}
                         </span>
@@ -256,7 +256,7 @@ export default function HomePage() {
                 onClick={() => setActivePlateId(pl.id)}
               >
                 <div className="plate-ring">
-                  <img src={pl.image} alt={pl.label} />
+                  <img src={pl.image} alt={pl.label} loading="lazy" decoding="async" />
                 </div>
                 <span>{pl.label}</span>
               </button>
@@ -265,7 +265,7 @@ export default function HomePage() {
 
           <div className="flavor-stage-card">
             <div className="fs-media">
-              <img src={activePlate.image} alt={activePlate.title} />
+              <img src={activePlate.image} alt={activePlate.title} loading="lazy" decoding="async" />
             </div>
             <div className="fs-body">
               <span className="eyebrow" style={{ marginBottom: 0 }}>
@@ -330,7 +330,7 @@ export default function HomePage() {
               >
                 <div className="flip-inner">
                   <div className="flip-face flip-front">
-                    <img src={p.image} alt={p.name} />
+                    <img src={p.image} alt={p.name} loading="lazy" decoding="async" />
                     <div className="flip-front-overlay">
                       <span className="flip-hint-pill">Flip ↻</span>
                       <div>
