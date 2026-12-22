@@ -316,7 +316,7 @@ export default function CartProvider({ children }) {
                   </div>
                 </div>
               </div>
-              <div style={{ fontSize: "0.86rem", color: "rgba(255,245,248,0.74)", display: "grid", gap: "0.35rem" }}>
+              <div className="footer-contact">
                 <a href={`mailto:${BRAND.email}`}>E-mail: {BRAND.email}</a>
                 <a href={BRAND.phones[0].href}>Phone: {BRAND.phones[0].display}</a>
                 <a href={BRAND.phones[1].href}>Phone: {BRAND.phones[1].display}</a>

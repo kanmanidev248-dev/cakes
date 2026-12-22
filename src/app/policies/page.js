@@ -28,8 +28,7 @@ export default function PoliciesPage() {
             <article
               key={key}
               id={key}
-              className="bento-card"
-              style={{ padding: "2rem", cursor: "default" }}
+              className="bento-card policy-card"
             >
               <h2 style={{ fontSize: "1.75rem", marginBottom: "0.55rem" }}>
                 {pol.title}
