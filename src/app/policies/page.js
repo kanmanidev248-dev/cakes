@@ -3,7 +3,7 @@ import PinkGlazeDrip from "../../components/PinkGlazeDrip";
 import { BRAND, POLICIES } from "../../lib/data";
 
 export const metadata = {
-  title: "Store Policies | Call For Cake Coimbatore",
+  title: "Delivery & Policies | Call For Cake Coimbatore",
 };
 
 export default function PoliciesPage() {
@@ -37,26 +37,9 @@ export default function PoliciesPage() {
                 {pol.summary}
               </p>
               <ul className="policy-list">
-                {pol.points.map((pt, i) => {
-                  if (pt.includes("https://")) {
-                    const [label, rest] = pt.split("https://");
-                    const url = "https://" + rest.trim();
-                    return (
-                      <li key={i}>
-                        {label}
-                        <a
-                          href={url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{ color: "var(--berry)", fontWeight: 600 }}
-                        >
-                          {url}
-                        </a>
-                      </li>
-                    );
-                  }
-                  return <li key={i}>{pt}</li>;
-                })}
+                {pol.points.map((pt, i) => (
+                  <li key={i}>{pt}</li>
+                ))}
               </ul>
             </article>
           ))}

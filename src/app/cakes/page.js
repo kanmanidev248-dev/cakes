@@ -6,14 +6,6 @@ import PinkGlazeDrip from "../../components/PinkGlazeDrip";
 import { formatINR, useCart } from "../../components/CartProvider";
 import { PRODUCTS, getVariantOptions, getVariantPrice } from "../../lib/data";
 
-const CARD_VIEWS = [
-  ["flip", "1", "Flip Cards"],
-  ["polaroid", "2", "Polaroid"],
-  ["circle", "3", "Cake Plate"],
-  ["glass", "4", "Glass"],
-  ["ribbon", "5", "Ribbon"],
-];
-
 function getPriceRows(product) {
   const opts = getVariantOptions(product);
   const rows = [];
@@ -25,13 +17,6 @@ function getPriceRows(product) {
   return rows;
 }
 
-function getCakeBadge(p) {
-  if (p.category === "christmas") return "Holiday";
-  if (p.variantType === "eggless-only") return "Eggless";
-  if (p.isBestSeller) return "Best Seller";
-  return "4 Hrs";
-}
-
 function CakesCatalogInner() {
   const searchParams = useSearchParams();
   const initialTab = searchParams.get("tab") || "all";
@@ -40,7 +25,6 @@ function CakesCatalogInner() {
   const { openCustomize } = useCart();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [activeFlavor, setActiveFlavor] = useState(initialFlavor);
-  const [menuView, setMenuView] = useState("flip");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("featured");
   const [flippedIds, setFlippedIds] = useState({});
@@ -72,7 +56,6 @@ function CakesCatalogInner() {
     return list;
   }, [activeTab, activeFlavor, searchQuery, sortBy]);
 
-  const activeViewMeta = CARD_VIEWS.find(([v]) => v === menuView) || CARD_VIEWS[0];
   const hasFilter = activeTab !== "all" || activeFlavor !== "all" || searchQuery.trim() !== "";
 
   const resetFilters = () => {
@@ -87,12 +70,12 @@ function CakesCatalogInner() {
       <section className="hero" style={{ paddingBottom: "2.2rem" }}>
         <PinkGlazeDrip compact />
         <div className="container" style={{ textAlign: "center", paddingTop: "0.75rem" }}>
-          <span className="eyebrow">5 Unique Card Designs</span>
+          <span className="eyebrow">Fresh Cake Delivery in Coimbatore</span>
           <h1 className="section-title" style={{ fontSize: "clamp(2.2rem, 4.4vw, 3.5rem)" }}>
             All <em>Handcrafted</em> Cakes
           </h1>
           <p className="section-sub" style={{ marginInline: "auto" }}>
-            Compare <strong>Flip Cards</strong>, <strong>Polaroid</strong>, <strong>Cake Plate</strong>, <strong>Glass</strong>, and <strong>Ribbon</strong> views below!
+            Swift and scrumptious cake delivery at your doorstep in 4hrs.
           </p>
         </div>
       </section>
@@ -100,27 +83,13 @@ function CakesCatalogInner() {
       <section className="section section-white" style={{ paddingTop: "2rem" }}>
         <div className="container">
           <div className="menu-toolbar">
-            <div className="view-switcher-10" role="group" aria-label="Card designs">
-              {CARD_VIEWS.map(([v, num, label]) => (
-                <button
-                  key={v}
-                  type="button"
-                  className={`view-btn${menuView === v ? " active" : ""}`}
-                  onClick={() => setMenuView(v)}
-                >
-                  <span className="view-btn-num">{num}</span>
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
-
             <div className="toolbar-line">
               <div className="pill-group">
                 {[
                   ["all", "All Cakes"],
-                  ["bestsellers", "Best Sellers"],
+                  ["bestsellers", "Best Selling"],
                   ["new", "New Arrivals"],
-                  ["christmas", "Christmas"],
+                  ["christmas", "Christmas & New Year"],
                   ["4-hrs", "4 Hrs Delivery"],
                 ].map(([k, label]) => (
                   <button
@@ -154,10 +123,10 @@ function CakesCatalogInner() {
                   onChange={(e) => setSortBy(e.target.value)}
                   aria-label="Sort cakes"
                 >
-                  <option value="featured">Sort: Featured</option>
-                  <option value="price-asc">Price: Low → High</option>
-                  <option value="price-desc">Price: High → Low</option>
-                  <option value="name-asc">Name: A → Z</option>
+                  <option value="featured">Sort: Popularity</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="name-asc">Name: A to Z</option>
                 </select>
               </div>
             </div>
@@ -188,7 +157,7 @@ function CakesCatalogInner() {
 
           <div className="counter-meta">
             <span>
-              Showing {filteredProducts.length} of {PRODUCTS.length} cakes · Design #{activeViewMeta[1]}: <strong>{activeViewMeta[2]}</strong>
+              Showing {filteredProducts.length} of {PRODUCTS.length} cakes
             </span>
             {hasFilter && (
               <button type="button" onClick={resetFilters} style={{ color: "var(--berry)", fontWeight: 700 }}>
@@ -204,7 +173,7 @@ function CakesCatalogInner() {
                 Show All Cakes
               </button>
             </div>
-          ) : menuView === "flip" ? (
+          ) : (
             <div className="flip-grid">
               {filteredProducts.map((p) => (
                 <div
@@ -248,77 +217,6 @@ function CakesCatalogInner() {
                     </div>
                   </div>
                 </div>
-              ))}
-            </div>
-          ) : menuView === "polaroid" ? (
-            <div className="polaroid-grid">
-              {filteredProducts.map((p) => (
-                <article key={p.id} className="polaroid-card" onClick={() => openCustomize(p)}>
-                  <div className="polaroid-tape" aria-hidden="true" />
-                  <div className="polaroid-media">
-                    <img src={p.image} alt={p.name} loading="lazy" decoding="async" />
-                  </div>
-                  <div className="polaroid-caption">
-                    <h3>{p.name}</h3>
-                    <strong>{formatINR(p.minPrice)}</strong>
-                  </div>
-                  <div className="polaroid-sub">
-                    {p.variantType === "icing" ? "With / Without Icing" : p.variantType === "eggless-only" ? "Pure Eggless" : "Egg / Eggless · 4 Hrs"}
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : menuView === "circle" ? (
-            <div className="plate-cards-grid">
-              {filteredProducts.map((p) => (
-                <article key={p.id} className="cake-pedestal-card" onClick={() => openCustomize(p)}>
-                  <div className="pedestal-plate">
-                    <img src={p.image} alt={p.name} loading="lazy" decoding="async" />
-                  </div>
-                  <h3>{p.name}</h3>
-                  <p>{p.variantType === "icing" ? "500 gm / 1 kg · Icing choice" : p.variantType === "eggless-only" ? "Pure Eggless" : "Egg & Eggless · 4 Hrs"}</p>
-                  <div className="pedestal-price-row">
-                    <strong>From {formatINR(p.minPrice)}</strong>
-                    <span className="add-chip">Pick +</span>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : menuView === "glass" ? (
-            <div className="glass-grid">
-              {filteredProducts.map((p) => (
-                <article key={p.id} className="glass-poster" onClick={() => openCustomize(p)}>
-                  <img src={p.image} alt={p.name} loading="lazy" decoding="async" />
-                  <span className="glass-badge-top">{getCakeBadge(p)}</span>
-                  <div className="glass-float-panel">
-                    <div>
-                      <h3>{p.name}</h3>
-                      <span>From {formatINR(p.minPrice)}</span>
-                    </div>
-                    <span className="glass-arrow-btn" aria-hidden="true">↗</span>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="ribbon-grid">
-              {filteredProducts.map((p) => (
-                <article key={p.id} className="ribbon-card" onClick={() => openCustomize(p)}>
-                  <div className="ribbon-inner">
-                    <div className="ribbon-media">
-                      <img src={p.image} alt={p.name} loading="lazy" decoding="async" />
-                      <span className="corner-price-ribbon">{formatINR(p.minPrice)}</span>
-                    </div>
-                    <div className="ribbon-body">
-                      <h3>{p.name}</h3>
-                      <div className="ribbon-opts">
-                        <span>500 gm / 1 kg</span>
-                        <span>{p.variantType === "icing" ? "Icing Opt." : p.variantType === "eggless-only" ? "Eggless" : "Egg / Eggless"}</span>
-                      </div>
-                      <span className="ribbon-cta">Taste This →</span>
-                    </div>
-                  </div>
-                </article>
               ))}
             </div>
           )}

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import PinkGlazeDrip from "../../components/PinkGlazeDrip";
-import { ABOUT_STORY, BRAND } from "../../lib/data";
+import { ABOUT_SIGNOFF, ABOUT_STORY, BRAND } from "../../lib/data";
 
 export const metadata = {
-  title: "Our Story | Call For Cake Coimbatore Since 2012",
+  title: "About Call for Cake | Coimbatore Bakery Since 2012",
 };
 
 const COLLAGE_PHOTOS = [
@@ -19,12 +19,12 @@ export default function AboutPage() {
       <section className="hero" style={{ paddingBottom: "2.2rem" }}>
         <PinkGlazeDrip compact />
         <div className="container" style={{ textAlign: "center", paddingTop: "0.75rem" }}>
-          <span className="eyebrow">Welcome to Call For Cake</span>
+          <span className="eyebrow">Welcome to Call for Cake!</span>
           <h1 className="section-title" style={{ fontSize: "clamp(2.2rem, 4.4vw, 3.5rem)" }}>
             Baking Memories <em>Since 2012</em>
           </h1>
           <p className="section-sub" style={{ marginInline: "auto" }}>
-            {BRAND.tagline} — From our very first oven in 2012 to celebrating birthdays, weddings &amp; milestones across Coimbatore.
+            {BRAND.tagline} — What started as a humble venture in 2012 has blossomed into a beloved cake shop, known for its quality, creativity, and heart.
           </p>
         </div>
       </section>
@@ -42,7 +42,7 @@ export default function AboutPage() {
             </div>
 
             <div>
-              <span className="eyebrow">Our Journey</span>
+              <span className="eyebrow">About Us</span>
               <h2 className="section-title">
                 Passion, Perseverance &amp; <em>Pure Joy</em>
               </h2>
@@ -50,6 +50,11 @@ export default function AboutPage() {
                 {ABOUT_STORY.map((para, i) => (
                   <p key={i}>{para}</p>
                 ))}
+                <p className="about-signoff">
+                  {ABOUT_SIGNOFF[0]}
+                  <br />
+                  <strong>{ABOUT_SIGNOFF[1]}</strong>
+                </p>
               </div>
               <div className="about-milestones">
                 <span>Est. 2012</span>
@@ -59,7 +64,7 @@ export default function AboutPage() {
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "0.85rem", marginTop: "1.6rem" }}>
                 <Link href="/cakes" className="btn btn-berry">
-                  Explore Cake Gallery →
+                  Shop Cakes →
                 </Link>
                 <Link href="/stores" className="btn btn-soft">
                   Visit Us

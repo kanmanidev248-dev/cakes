@@ -24,9 +24,9 @@ export function formatINR(amount) {
 
 export const NAV_ITEMS = [
   { href: "/", label: "Home" },
-  { href: "/cakes", label: "Cake Gallery" },
-  { href: "/about", label: "Our Story" },
-  { href: "/stores", label: "Visit Us" },
+  { href: "/cakes", label: "Shop Cakes" },
+  { href: "/about", label: "About Us" },
+  { href: "/stores", label: "Contact Us" },
   { href: "/policies", label: "Policies" },
 ];
 
@@ -365,7 +365,7 @@ export default function CartProvider({ children }) {
             </div>
 
             <div className="footer-col">
-              <h4>Pages</h4>
+              <h4>Quick Links</h4>
               <ul className="footer-links">
                 {NAV_ITEMS.map((item) => (
                   <li key={item.href}>
@@ -381,7 +381,7 @@ export default function CartProvider({ children }) {
                 <li><Link href="/policies#privacy">Privacy Policy</Link></li>
                 <li><Link href="/policies#terms">Terms &amp; Conditions</Link></li>
                 <li><Link href="/policies#shipping">Shipping Policy</Link></li>
-                <li><Link href="/policies#refund">Refund &amp; Cancellation</Link></li>
+                <li><Link href="/policies#refund">Refund &amp; Cancellation Policy</Link></li>
               </ul>
             </div>
           </div>

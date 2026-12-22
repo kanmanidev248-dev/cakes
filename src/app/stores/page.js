@@ -3,8 +3,17 @@ import PinkGlazeDrip from "../../components/PinkGlazeDrip";
 import { BRAND, BRANCHES } from "../../lib/data";
 
 export const metadata = {
-  title: "Visit Our Stores | Call For Cake Coimbatore",
+  title: "Call for Cake Coimbatore | Shop Locations & Contact",
 };
+
+// Keep the area and PIN code together ("Sivananda Colony - 641012.") so they
+// never split across two lines. A bare trailing PIN joins the part before it.
+function splitAddress(address) {
+  const parts = address.split(", ");
+  let tail = parts.pop();
+  if (/^\d{6}\.?$/.test(tail) && parts.length) tail = `${parts.pop()}, ${tail}`;
+  return [parts.join(", "), tail];
+}
 
 export default function StoresPage() {
   return (
@@ -52,7 +61,17 @@ export default function StoresPage() {
                   <span className="store-pin">{b.pincode}</span>
                 </div>
                 <h3>{b.name}</h3>
-                <p>{b.address}</p>
+                <p className="store-address">
+                  {(() => {
+                    const [head, tail] = splitAddress(b.address);
+                    return (
+                      <>
+                        {head && `${head}, `}
+                        <span className="addr-keep">{tail}</span>
+                      </>
+                    );
+                  })()}
+                </p>
                 <div className="store-card-foot">
                   <a href={b.tel} className="store-phone-link">{b.phone}</a>
                   <a
@@ -70,7 +89,7 @@ export default function StoresPage() {
 
           <div style={{ textAlign: "center", marginTop: "2.4rem" }}>
             <Link href="/cakes" className="btn btn-plum">
-              Browse Cake Gallery →
+              Shop Cakes →
             </Link>
           </div>
         </div>

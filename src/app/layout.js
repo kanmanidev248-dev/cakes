@@ -26,7 +26,7 @@ const inter = localFont({
 });
 
 export const metadata = {
-  title: "Call For Cake — Coimbatore's Signature Patisserie | Come, eat your age!",
+  title: "Call For Cake – Best Cake Shop in Coimbatore | Order Online Cakes",
   description:
     "Order handcrafted cakes online in Coimbatore from Call For Cake. 4-hour express delivery, Egg & Eggless options, Christmas Plum & Tea Cakes, serving 6 branches since 2012.",
   icons: {

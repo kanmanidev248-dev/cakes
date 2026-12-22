@@ -82,7 +82,7 @@ export const BRANCHES = [
   {
     id: "sivananda-colony",
     name: "Sivananda Colony",
-    tag: "Flagship Boutique",
+    tag: "Tatabad",
     address: "#63-1, Rajunaidu Street, Tatabad, Sivananda Colony - 641012.",
     phone: "0422-4376161",
     tel: "tel:04224376161",
@@ -145,10 +145,14 @@ export const BRANCHES = [
 export const ABOUT_STORY = [
   "Our journey began in 2012, with nothing more than a passion for baking and a dream to share our creations with the world. Starting with zero knowledge about running a business, we faced numerous challenges and uncertainties. Yet, we had an unwavering hope and confidence in our ability to create delicious and delightful cakes that could bring joy to others.",
   "From the very beginning, we have been committed to crafting cakes that not only taste incredible but also capture the essence of celebration and love. Our kitchen became a place of experimentation, creativity, and learning. With each cake we baked, we grew more determined to perfect our recipes and techniques.",
-  "The road wasn’t always smooth. We experienced both triumphs and setbacks, but with every obstacle, we learned and grew stronger. Our journey has been a testament to perseverance, dedication, and the power of a shared dream. We are incredibly grateful for the support and encouragement we received from our community, friends, and family.",
+  "The road wasn’t always smooth. We experienced both triumphs and setbacks, but with every obstacle, we learned and grew stronger. Our journey has been a testament to perseverance, dedication, and the power of a shared dream. We are incredibly grateful for the support and encouragement we received from our community, friends, and family. Your trust and belief in us fueled our drive to keep going, even when the going got tough.",
   "We look back on our journey since 2012 with pride and gratitude. What started as a humble venture has blossomed into a beloved cake shop, known for its quality, creativity, and heart. Our cakes have become a part of countless celebrations, marking birthdays, weddings, anniversaries, and many other special moments.",
-  "At Call for Cake, every cake is baked with love, care, and attention to detail. We use only the finest ingredients to ensure that every bite is a delightful experience. Here’s to many more years of baking memories and creating joy together!",
+  "At Call for Cake, every cake is baked with love, care, and attention to detail. We use only the finest ingredients to ensure that every bite is a delightful experience. Our team, which has grown over the years, shares the same passion for baking and commitment to excellence that we started with.",
+  "Thank you for being a part of our journey. Your continued support and blessings have made it possible for us to achieve our dreams. As we move forward, we promise to keep delivering the best cakes and continue to make your celebrations even sweeter.",
+  "Here’s to many more years of baking memories and creating joy together!",
 ];
+
+export const ABOUT_SIGNOFF = ["With heartfelt gratitude,", "The Call for Cake Family"];
 
 // All 44 exact products from callforcake.com
 export const PRODUCTS = [
@@ -1029,48 +1033,61 @@ export const POLICIES = {
   privacy: {
     title: "Privacy Policy",
     summary:
-      "Call For Cake values your privacy and uses order details strictly to bake, confirm, and deliver your cakes across Coimbatore.",
+      "Call for Cake recognizes the importance of maintaining the privacy of our customers, registered members and other website users. This policy describes how we collect and use the information gathered through our website.",
     points: [
-      "Contact information (name, phone, email, delivery address) is used solely to fulfill orders and communicate delivery status.",
-      "Order inquiries and support can be directed to orders@callforcake.com or +91 86753 23232.",
-      "We do not sell your personal contact details to third-party advertisers.",
-      "Full official document: https://callforcake.com/privacy-policy/",
+      "We do not collect personally identifiable information unless you provide it to us voluntarily and knowingly. You do not need to register or provide any information to view our site.",
+      "When you shop with us, we collect your name, address, phone number, email address and billing information, along with the names, addresses and phone numbers of gift recipients (if any), and use them to process your order.",
+      "The email address you provide is used for internal purposes, such as confirming and tracking your order. We will not share your email address with third parties; we may share your postal address with third parties that may be of interest to you, and you can opt out of such mailings at any time.",
+      "We may disclose personally identifiable information when we believe the law requires it, or when it is necessary to identify, contact or bring legal action against persons who may be causing injury to you, Call for Cake or others.",
+      "We use cookies to know whether you have visited before and to save time during checkout. If you disable cookies, some parts of the site, such as the shopping bag, will not function properly.",
+      "Members can review and correct their information online. To delete your account, email orders@callforcake.com.",
+      "We have security measures, including electronic security and managerial controls, that limit the potential for misuse of information, and we ensure a secure server ordering process.",
     ],
   },
   terms: {
     title: "Terms & Conditions",
     summary:
-      "Governing terms for all online orders placed with Call For Cake across Coimbatore.",
+      "This website is operated by Call for Cake. By visiting our site and/or purchasing something from us, you agree to be bound by these Terms of Service.",
     points: [
+      "Prices for our products are subject to change without notice.",
+      "We have made every effort to display the colours and images of our products as accurately as possible, but we cannot guarantee that your screen’s display of any colour will be accurate.",
+      "We reserve the right to refuse service to anyone, to limit the quantities of any products we offer, and to refuse or cancel any order.",
+      "We reserve the right to correct any errors, inaccuracies or omissions in product descriptions, pricing, offers or availability, and to cancel orders if any information is inaccurate, without prior notice.",
+      "Contest winners are decided on likes, shares, comments and inspiring stories together, not on individual counts. The judging panel of Call for Cake has sole discretion to announce the winners.",
       "Governing Office Address: 18 A #63-1, Rajunaidu Street, Tatabad, Sivananda Colony, Coimbatore, Tamil Nadu, India 641012.",
-      "Delivery is currently available exclusively within Coimbatore locations.",
-      "Cake designs and fruit garnishes may vary slightly based on seasonal availability and handcrafted preparation.",
-      "Full official document: https://callforcake.com/terms-conditions/",
+      "Questions about the Terms of Service should be sent to orders@callforcake.com.",
     ],
   },
   shipping: {
     title: "Shipping Policy",
     summary:
-      "Fresh, handcrafted delivery windows tailored to keep every cake chilled and intact.",
+      "Product deliveries are made between 9:00 AM and 6:00 PM by our courier partner; we cannot commit to a fixed time for delivery.",
     points: [
-      "4-Hour Express Delivery is available on 42 celebration cakes within Coimbatore.",
-      "Same-Day Delivery (selected Coimbatore locations): Orders placed until 5:00 PM are delivered until 12:00 AM.",
-      "Standard courier deliveries operate from 9:00 AM to 6:00 PM (no deliveries on Sundays or Public Holidays).",
-      "Christmas Day (25 December 2026): In-store pickup only — no delivery on that date.",
-      "Single delivery attempt policy: please ensure someone is available at the delivery address during the chosen slot.",
-      "Full official document: https://callforcake.com/shipping-policy/",
+      "Same Day Delivery is available only for selected locations: orders received till 5 PM will be delivered till 12 AM.",
+      "Products delivered by our courier partner cannot be delivered on Sundays and Public Holidays.",
+      "We try our best to deliver on the delivery day. In unavoidable circumstances, or with a wrong pin code, products may reach before or after the delivery date mentioned.",
+      "Delivery will not be redirected or redelivered to any other address in any circumstance, and products are delivered only in locations shown as available on this site.",
+      "We attempt delivery once. The order is considered executed, and is still charged, if delivery is not done due to a wrong address or pin code, the recipient not being available, locked premises, an unreachable or wrong phone number, the recipient refusing the products, or delivery at the gate / reception / neighbour.",
+      "The image displayed on the site is indicative in nature. The actual product may vary in appearance, shape or design.",
+      "In case of floods, heavy rains or a national bandh, we reserve the right to reschedule the delivery for another date.",
+      "No change in instructions can be entertained after placing the order.",
+      "Christmas Day (25 December 2026): in-store pickup only. No delivery on that date.",
     ],
   },
   refund: {
     title: "Refund & Cancellation Policy",
     summary:
-      "Because every cake is freshly baked to order, cancellation timelines help our kitchen prepare efficiently.",
+      "Every cake is a perishable food product, so a product once sold will not be taken back or exchanged.",
     points: [
-      "Same-day orders can only be cancelled within 30 minutes of placing the order.",
-      "Future-date orders require cancellation at least 4 days prior to the delivery date.",
-      "Refunds or replacements are provided strictly in the case of verified production deficiencies.",
-      "For urgent changes, call +91 86753 23232 / +91 89733 23232 or email orders@callforcake.com.",
-      "Full official document: https://callforcake.com/refund-and-cancellation-policy/",
+      "Same day delivery orders: cancel within 30 minutes of placing the order for a full refund. There is no cancellation or refund after 30 minutes.",
+      "Orders for later dates: cancel at least 4 days before the delivery date for a full refund. Orders cannot be cancelled or refunded later than that.",
+      "To cancel within these times, email your order details to orders@callforcake.com.",
+      "All changes must be made 24 hours in advance of pick-up time (charges, if any, will apply) and confirmed directly with a Call for Cake representative.",
+      "If you do not pick up your order, no refund will be issued, and products abandoned by the customer cannot be refunded.",
+      "If we have been deficient in the production of your product, please let us know and bring back the remaining product, and we will provide a refund or replacement. We retain the right to judge our product quality and the percentage of the amount to be refunded.",
+      "Refunds are made in the same payment mode within approximately 14 working days.",
+      "If an item you ordered is out of stock, we will contact you by phone or email with comparable choices, or cancel the order with a full refund.",
+      "Call for Cake is not an allergen-free or sugar-free environment. We use nuts, flour (gluten), strawberries, chocolate, dairy, food dyes and other known allergens daily.",
     ],
   },
 };

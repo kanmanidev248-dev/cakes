@@ -18,8 +18,8 @@ const FLAVOR_PLATES = [
   {
     id: "festive",
     label: "Holiday",
-    title: "Christmas & New Year Bakes",
-    desc: "Signature Plum Cake and round Tea Cake in 500 gm & 1 kg, crafted with or without icing. Dec 25 is in-store pickup only.",
+    title: "Christmas & New Year Cakes",
+    desc: "Order Plum Cake and Tea Cake in Coimbatore, with or without icing. Christmas Day (25 December 2026): in-store pickup only.",
     image: "/images/cake-plum-cake.webp",
     filterKey: "christmas",
   },
@@ -134,15 +134,15 @@ export default function HomePage() {
               <div>
                 <div className="hero-badge">
                   <span className="sprinkle-dot" />
-                  <span>Freshly Glazed · Coimbatore 4-Hr Delivery</span>
+                  <span>Christmas &amp; New Year Specials</span>
                 </div>
 
                 <h1 className="hero-title">
-                  Celebrate Every <em>Sweet</em> Moment.
+                  Make Your Festive Season <em>Sweet!</em>
                 </h1>
 
                 <p className="hero-sub">
-                  Handcrafted cakes baked fresh since 2012 — flip, browse, and pick from chocolate truffle, holiday plum cake, Rasamalai, and white forest swirls across Coimbatore.
+                  Whether it’s a birthday, anniversary, or just because, our handcrafted cakes are made to delight. Explore our wide range of flavors and custom designs!
                 </p>
 
                 <div className="hero-actions">
@@ -238,12 +238,12 @@ export default function HomePage() {
       <section className="section section-white">
         <div className="container">
           <div className="section-head">
-            <span className="eyebrow">Pick A Flavor World</span>
+            <span className="eyebrow">Fresh Cake Delivery in Coimbatore</span>
             <h2 className="section-title">
-              Spin Through Our <em>Signature Plates</em>
+              Delicious Cakes for <em>Every Celebration!</em>
             </h2>
             <p className="section-sub">
-              Tap any round cake plate below to preview flavors and navigate straight to the full filtered menu page.
+              Swift and scrumptious cake delivery at your doorstep in 4hrs.
             </p>
           </div>
 
@@ -385,7 +385,7 @@ export default function HomePage() {
               <span className="eyebrow">Since 2012</span>
               <h3 style={{ fontSize: "1.55rem", marginBottom: "0.5rem" }}>Our Bakery Story</h3>
               <p style={{ color: "var(--cocoa-soft)", fontSize: "0.9rem", marginBottom: "1rem" }}>
-                From a humble home passion in 2012 to 6 beloved cake shops across Coimbatore.
+                What started as a humble venture in 2012 has blossomed into 6 beloved cake shops across Coimbatore.
               </p>
               <span style={{ color: "var(--berry)", fontWeight: 700, fontSize: "0.86rem" }}>Read About Us →</span>
             </Link>

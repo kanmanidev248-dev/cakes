@@ -5,7 +5,7 @@
      1. 3D Fanned Interactive Cake Card Deck in Hero
      2. Glossy Cake-Plate Flavor Selector + Live Panoramic Preview
      3. 3D Flip Tasting Cards (front photo / back full price matrix)
-     4. Multi-View 44-Cake Counter (Bento Showcase / Horizontal Rail / Flip Grid)
+     4. 44-Cake Flip Card Gallery with filters, search & sort
      5. Layered Story Ribbon & Interactive 6-Branch Pill Finder
    ========================================================================= */
 
@@ -112,7 +112,7 @@ p {
 
 section[id],
 footer[id] {
-  scroll-margin-top: 86px;
+  scroll-margin-top: 116px;
 }
 
 /* ---------- Top Announcement Utility Bar ---------- */
@@ -171,14 +171,14 @@ footer[id] {
   position: sticky;
   top: 0;
   z-index: 90;
-  padding: 0.78rem 0;
+  padding: 0.6rem 0;
   background: linear-gradient(180deg, #fcc8d7 0%, #f9b9cc 100%);
   color: var(--cocoa);
   transition: box-shadow 260ms ease, padding 240ms ease;
 }
 
 .site-header.scrolled {
-  padding: 0.56rem 0;
+  padding: 0.4rem 0;
   box-shadow: 0 12px 30px -18px rgba(166, 30, 77, 0.35);
 }
 
@@ -196,12 +196,27 @@ footer[id] {
   flex-shrink: 0;
 }
 
+/* Logo artwork includes the "Come, eat your age!" line, so it needs room to read */
 .brand-logo-wrap {
-  width: 54px;
-  height: 54px;
+  --logo: 88px;
+  width: var(--logo);
+  height: var(--logo);
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  transition: width 260ms var(--ease), height 260ms var(--ease);
+}
+
+.site-header.scrolled .brand-logo-wrap { --logo: 66px; }
+
+@media (max-width: 920px) {
+  .brand-logo-wrap { --logo: 76px; }
+  .site-header.scrolled .brand-logo-wrap { --logo: 62px; }
+}
+
+@media (max-width: 640px) {
+  .brand-logo-wrap { --logo: 64px; }
+  .site-header.scrolled .brand-logo-wrap { --logo: 56px; }
 }
 
 .brand-logo-wrap img {
@@ -969,30 +984,6 @@ footer[id] {
   color: #fff;
 }
 
-.view-switcher {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.28rem;
-  border-radius: 999px;
-  background: var(--bg-blush);
-}
-
-.view-btn {
-  padding: 0.38rem 0.85rem;
-  border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--cocoa-soft);
-  transition: all 200ms ease;
-}
-
-.view-btn.active {
-  background: #fff;
-  color: var(--berry);
-  box-shadow: 0 4px 12px -6px rgba(207, 47, 101, 0.4);
-}
-
 .search-sort {
   display: flex;
   align-items: center;
@@ -1529,8 +1520,8 @@ footer[id] {
 }
 
 .footer-logo-wrap {
-  width: 78px;
-  height: 78px;
+  width: 104px;
+  height: 104px;
   overflow: visible;
   flex-shrink: 0;
 }
@@ -1838,7 +1829,8 @@ footer[id] {
 @media (max-width: 400px) {
   .nav-shell { gap: 0.5rem; }
   .brand-link { gap: 0.45rem; min-width: 0; }
-  .brand-logo-wrap { width: 42px; height: 42px; }
+  .brand-logo-wrap,
+  .site-header.scrolled .brand-logo-wrap { --logo: 58px; }
   .brand-name { font-size: 1rem; white-space: nowrap; }
   .nav-actions { gap: 0.35rem; }
   .icon-btn { width: 38px; height: 38px; }
@@ -1871,790 +1863,6 @@ footer[id] {
 .footer-social-icon:hover {
   background: var(--berry);
   transform: translateY(-2px);
-}
-
-/* ---------- 10-Mode View Switcher Polish ---------- */
-.view-switcher-10 {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.32rem;
-  padding: 0.34rem;
-  border-radius: 20px;
-  background: var(--bg-blush);
-  width: 100%;
-  justify-content: center;
-}
-
-.view-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.4rem 0.8rem;
-  border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--cocoa-soft);
-  transition: all 200ms ease;
-}
-
-.view-btn-num {
-  display: inline-grid;
-  place-items: center;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: rgba(207, 47, 101, 0.14);
-  color: var(--berry);
-  font-size: 0.62rem;
-  font-weight: 800;
-}
-
-.view-btn.active {
-  background: #fff;
-  color: var(--berry);
-  box-shadow: 0 4px 12px -6px rgba(207, 47, 101, 0.42);
-}
-
-.view-btn.active .view-btn-num {
-  background: var(--berry);
-  color: #fff;
-}
-
-/* ---------- VIEW 7: Floating Cake-Plate Pedestal Cards ("Circle") ---------- */
-.plate-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4.5rem 1.4rem;
-  padding-top: 3.4rem;
-}
-
-.cake-pedestal-card {
-  position: relative;
-  background: linear-gradient(180deg, #fff5f8 0%, #ffffff 100%);
-  border-radius: 30px;
-  padding: 7.2rem 1.25rem 1.35rem;
-  text-align: center;
-  box-shadow: var(--shadow-soft);
-  cursor: pointer;
-  transition: transform 320ms var(--ease), box-shadow 320ms ease;
-}
-
-.cake-pedestal-card:hover {
-  transform: translateY(-8px);
-  box-shadow: var(--shadow-pink);
-}
-
-.pedestal-plate {
-  position: absolute;
-  top: -54px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 148px;
-  height: 148px;
-  border-radius: 50%;
-  padding: 6px;
-  background: #fff;
-  box-shadow: 0 20px 38px -16px rgba(61, 22, 36, 0.34);
-  transition: transform 420ms var(--ease);
-}
-
-.cake-pedestal-card:hover .pedestal-plate {
-  transform: translateX(-50%) scale(1.06) rotate(4deg);
-}
-
-.pedestal-plate img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.cake-pedestal-card h3 {
-  font-size: 1.22rem;
-  color: var(--cocoa);
-  margin-bottom: 0.3rem;
-}
-
-.cake-pedestal-card p {
-  font-size: 0.78rem;
-  color: var(--cocoa-muted);
-  margin-bottom: 0.9rem;
-}
-
-.pedestal-price-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 0.75rem;
-  border-top: 1px dashed rgba(207, 47, 101, 0.22);
-}
-
-.pedestal-price-row strong {
-  color: var(--berry);
-  font-size: 0.98rem;
-}
-
-/* ---------- VIEW 8: Perforated Patisserie Ticket Cards ("Ticket") ---------- */
-.ticket-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.2rem;
-}
-
-.ticket-card {
-  position: relative;
-  display: grid;
-  grid-template-columns: 122px minmax(0, 1fr) 114px;
-  background: #fff;
-  border-radius: 18px;
-  box-shadow: var(--shadow-soft);
-  overflow: hidden;
-  cursor: pointer;
-  transition: transform 260ms var(--ease), box-shadow 260ms ease;
-}
-
-.ticket-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-pink);
-}
-
-.ticket-img-wrap {
-  position: relative;
-  width: 122px;
-  min-height: 138px;
-  background: var(--bg-petal);
-  overflow: hidden;
-}
-
-.ticket-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.ticket-main {
-  padding: 1rem 1.1rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.28rem;
-}
-
-.ticket-main small {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--berry);
-}
-
-.ticket-main h3 {
-  font-size: 1.18rem;
-  color: var(--cocoa);
-}
-
-.ticket-main p {
-  font-size: 0.76rem;
-  color: var(--cocoa-soft);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.ticket-stub {
-  position: relative;
-  background: linear-gradient(160deg, #fff1f5 0%, #fce0e9 100%);
-  border-left: 2px dashed rgba(207, 47, 101, 0.32);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  padding: 0.85rem;
-  text-align: center;
-}
-
-.ticket-stub::before,
-.ticket-stub::after {
-  content: "";
-  position: absolute;
-  left: -9px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #fff;
-}
-
-.ticket-stub::before { top: -8px; }
-.ticket-stub::after { bottom: -8px; }
-
-.ticket-stub strong {
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
-  color: var(--berry);
-}
-
-.ticket-stub span {
-  padding: 0.26rem 0.68rem;
-  border-radius: 999px;
-  background: var(--berry);
-  color: #fff;
-  font-size: 0.66rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-/* ---------- VIEW 9: Frosted Glass Poster Cards ("Glass") ---------- */
-.glass-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.35rem;
-}
-
-.glass-poster {
-  position: relative;
-  aspect-ratio: 3 / 3.95;
-  border-radius: 28px;
-  overflow: hidden;
-  cursor: pointer;
-  box-shadow: var(--shadow-soft);
-  transition: transform 320ms var(--ease), box-shadow 320ms ease;
-}
-
-.glass-poster:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-pink);
-}
-
-.glass-poster img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 650ms var(--ease);
-}
-
-.glass-poster:hover img {
-  transform: scale(1.07);
-}
-
-.glass-badge-top {
-  position: absolute;
-  top: 0.85rem;
-  left: 0.85rem;
-  padding: 0.28rem 0.72rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(12px);
-  font-size: 0.66rem;
-  font-weight: 700;
-  color: var(--cocoa);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.glass-float-panel {
-  position: absolute;
-  left: 0.7rem;
-  right: 0.7rem;
-  bottom: 0.7rem;
-  padding: 0.9rem 1rem;
-  border-radius: 20px;
-  background: rgba(255, 250, 252, 0.8);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-}
-
-.glass-float-panel h3 {
-  font-size: 1.08rem;
-  color: var(--cocoa);
-}
-
-.glass-float-panel span {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--berry);
-}
-
-.glass-float-panel .glass-arrow-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--berry);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 0.95rem;
-  flex-shrink: 0;
-}
-
-/* ---------- VIEW 10: Pastel Ribbon Mat Cards ("Ribbon") ---------- */
-.ribbon-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.4rem;
-}
-
-.ribbon-card {
-  position: relative;
-  border-radius: 26px;
-  padding: 0.65rem;
-  background: linear-gradient(145deg, #fde2ea 0%, #fff7fa 55%, #f9eef2 100%);
-  box-shadow: var(--shadow-soft);
-  cursor: pointer;
-  overflow: hidden;
-  transition: transform 300ms var(--ease), box-shadow 300ms ease;
-}
-
-.ribbon-card:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-pink);
-}
-
-.ribbon-inner {
-  border-radius: 20px;
-  background: #fff;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.ribbon-media {
-  position: relative;
-  aspect-ratio: 1 / 0.94;
-  overflow: hidden;
-}
-
-.ribbon-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 550ms var(--ease);
-}
-
-.ribbon-card:hover .ribbon-media img {
-  transform: scale(1.06);
-}
-
-.corner-price-ribbon {
-  position: absolute;
-  top: 14px;
-  right: -28px;
-  width: 112px;
-  text-align: center;
-  padding: 0.24rem 0;
-  background: var(--berry);
-  color: #fff;
-  font-size: 0.72rem;
-  font-weight: 700;
-  transform: rotate(36deg);
-  box-shadow: 0 4px 10px rgba(166, 30, 77, 0.35);
-}
-
-.ribbon-body {
-  padding: 0.95rem 1.05rem 1.05rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  flex: 1;
-}
-
-.ribbon-body h3 {
-  font-size: 1.16rem;
-  color: var(--cocoa);
-}
-
-.ribbon-opts {
-  display: flex;
-  gap: 0.35rem;
-  flex-wrap: wrap;
-}
-
-.ribbon-opts span {
-  padding: 0.18rem 0.55rem;
-  border-radius: 999px;
-  background: var(--bg-blush);
-  color: var(--cocoa-soft);
-  font-size: 0.68rem;
-  font-weight: 600;
-}
-
-.ribbon-cta {
-  margin-top: auto;
-  padding: 0.5rem 0.85rem;
-  border-radius: 999px;
-  background: var(--cocoa);
-  color: #fff;
-  font-size: 0.76rem;
-  font-weight: 700;
-  text-align: center;
-  transition: background 200ms ease;
-}
-
-.ribbon-card:hover .ribbon-cta {
-  background: var(--berry);
-}
-
-@media (max-width: 1120px) {
-  .plate-cards-grid,
-  .glass-grid,
-  .ribbon-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 920px) {
-  .ticket-grid {
-    grid-template-columns: 1fr;
-  }
-  .plate-cards-grid,
-  .glass-grid,
-  .ribbon-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 640px) {
-  .plate-cards-grid,
-  .glass-grid,
-  .ribbon-grid {
-    grid-template-columns: 1fr;
-  }
-  .ticket-card {
-    grid-template-columns: 96px minmax(0, 1fr);
-  }
-  .ticket-img-wrap {
-    width: 96px;
-    min-height: 112px;
-  }
-  .ticket-stub {
-    grid-column: 1 / -1;
-    border-left: none;
-    border-top: 2px dashed rgba(207, 47, 101, 0.32);
-    flex-direction: row;
-    justify-content: space-between;
-  }
-  .ticket-stub::before,
-  .ticket-stub::after {
-    display: none;
-  }
-}
-
-/* ---------- Extra Unique Card Views on /cakes ---------- */
-/* VIEW 4: Expanding Horizontal Accordion Groups */
-.accordion-stack {
-  display: grid;
-  gap: 1.5rem;
-}
-
-.accordion-group {
-  display: flex;
-  gap: 0.7rem;
-  height: 360px;
-}
-
-.acc-slice {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  border-radius: 24px;
-  overflow: hidden;
-  background: var(--bg-plum);
-  cursor: pointer;
-  transition: flex 600ms var(--ease), box-shadow 350ms ease;
-  box-shadow: var(--shadow-soft);
-}
-
-.acc-slice.active {
-  flex: 4.2;
-  box-shadow: var(--shadow-pink);
-}
-
-.acc-slice img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: brightness(0.75);
-  transition: transform 700ms var(--ease), filter 400ms ease;
-}
-
-.acc-slice.active img {
-  filter: brightness(0.95);
-  transform: scale(1.03);
-}
-
-.acc-slice-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(47, 16, 29, 0.15) 0%, rgba(47, 16, 29, 0.86) 100%);
-}
-
-.acc-slice-vertical {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  color: #fff;
-  font-family: var(--font-serif);
-  font-size: 0.92rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  transition: opacity 220ms ease;
-  pointer-events: none;
-}
-
-.acc-slice.active .acc-slice-vertical {
-  opacity: 0;
-}
-
-.acc-slice-body {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 1.4rem 1.55rem;
-  color: #fff;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 360ms ease 140ms;
-}
-
-.acc-slice.active .acc-slice-body {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.acc-slice-body h3 {
-  font-size: 1.65rem;
-  color: #fff;
-}
-
-.acc-slice-body p {
-  font-size: 0.82rem;
-  color: rgba(255, 245, 248, 0.88);
-  margin: 0.35rem 0 0.85rem;
-  max-width: 44ch;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* VIEW 5: 2-Column Bakery Menu Rows (Ledger) */
-.menu-rows-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.menu-row-card {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.85rem 1.1rem;
-  border-radius: 22px;
-  background: #fff;
-  box-shadow: var(--shadow-soft);
-  cursor: pointer;
-  transition: transform 240ms var(--ease), box-shadow 240ms ease;
-}
-
-.menu-row-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-pink);
-}
-
-.menu-row-img {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 3px solid var(--bg-blush);
-}
-
-.menu-row-info h3 {
-  font-size: 1.18rem;
-  color: var(--cocoa);
-  margin-bottom: 0.22rem;
-}
-
-.menu-row-info p {
-  font-size: 0.78rem;
-  color: var(--cocoa-soft);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.menu-row-price {
-  text-align: right;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.4rem;
-}
-
-.menu-row-price strong {
-  font-size: 1rem;
-  color: var(--berry);
-}
-
-/* VIEW 6: Playful Tilted Polaroid Studio Prints */
-.polaroid-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.65rem 1.4rem;
-  padding: 0.75rem 0.25rem;
-}
-
-.polaroid-card {
-  position: relative;
-  background: #fff;
-  padding: 0.85rem 0.85rem 1.2rem;
-  border-radius: 12px;
-  box-shadow: 0 18px 40px -22px rgba(61, 22, 36, 0.26);
-  cursor: pointer;
-  transition: transform 360ms var(--ease), box-shadow 360ms ease;
-}
-
-.polaroid-card:nth-child(odd) {
-  transform: rotate(-1.8deg);
-}
-
-.polaroid-card:nth-child(even) {
-  transform: rotate(1.8deg);
-}
-
-.polaroid-card:nth-child(3n) {
-  transform: rotate(-0.8deg);
-}
-
-.polaroid-card:hover {
-  transform: rotate(0deg) translateY(-8px) scale(1.03);
-  z-index: 4;
-  box-shadow: var(--shadow-pink);
-}
-
-.polaroid-tape {
-  position: absolute;
-  top: -8px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 56px;
-  height: 16px;
-  border-radius: 3px;
-  background: rgba(251, 199, 214, 0.82);
-  box-shadow: 0 2px 6px rgba(166, 30, 77, 0.14);
-  z-index: 2;
-}
-
-.polaroid-media {
-  aspect-ratio: 1 / 1;
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--bg-petal);
-}
-
-.polaroid-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.polaroid-caption {
-  margin-top: 0.75rem;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.45rem;
-}
-
-.polaroid-caption h3 {
-  font-size: 1.08rem;
-  color: var(--cocoa);
-}
-
-.polaroid-caption strong {
-  font-size: 0.86rem;
-  color: var(--berry);
-  white-space: nowrap;
-}
-
-.polaroid-sub {
-  font-size: 0.72rem;
-  color: var(--cocoa-muted);
-  margin-top: 0.18rem;
-}
-
-@media (max-width: 1120px) {
-  .polaroid-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 920px) {
-  .menu-rows-grid {
-    grid-template-columns: 1fr;
-  }
-  .polaroid-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .accordion-group {
-    flex-direction: column;
-    height: auto;
-  }
-  .acc-slice {
-    flex: none;
-    height: 70px;
-  }
-  .acc-slice.active {
-    height: 300px;
-  }
-  .acc-slice-vertical {
-    writing-mode: horizontal-tb;
-    transform: none;
-    justify-content: flex-start;
-    padding: 0 1.25rem;
-  }
-}
-
-@media (max-width: 640px) {
-  .polaroid-grid {
-    grid-template-columns: 1fr;
-  }
-  .menu-row-card {
-    grid-template-columns: 74px minmax(0, 1fr);
-  }
-  .menu-row-img {
-    width: 74px;
-    height: 74px;
-  }
-  .menu-row-price {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
 }
 
 /* =========================================================================
@@ -2706,16 +1914,12 @@ footer[id] {
 
   /* Readable minimum text sizes */
   .bag-count-dot { font-size: 0.7rem; }
-  .view-btn-num { width: 18px; height: 18px; font-size: 0.7rem; }
   .flip-hint-pill,
   .store-tag-pill,
-  .glass-badge-top,
-  .ribbon-opts span,
   .deck-top-tag,
   .bento-tag { font-size: 0.7rem; }
 
   /* Comfortable tap targets */
-  .view-btn,
   .tab-pill,
   .fs-mini-cake { min-height: 36px; }
   .fs-mini-cake { padding-inline: 0.9rem; }
@@ -2754,11 +1958,7 @@ footer[id] {
 
 /* Phones 360px and up: two cakes per row instead of one tall card each */
 @media (min-width: 360px) and (max-width: 640px) {
-  .flip-grid,
-  .polaroid-grid,
-  .plate-cards-grid,
-  .glass-grid,
-  .ribbon-grid {
+  .flip-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.8rem 0.7rem;
   }
@@ -2778,51 +1978,20 @@ footer[id] {
   .pm-row strong { font-size: 0.8rem; }
   .flip-back .btn { padding: 0.6rem 0.5rem; font-size: 0.78rem; white-space: normal; }
 
-  /* Polaroid */
-  .polaroid-grid { gap: 1.1rem 0.75rem; padding: 0.5rem 0.15rem; }
-  .polaroid-card { padding: 0.5rem 0.5rem 0.75rem; }
-  .polaroid-tape { width: 44px; height: 13px; }
-  .polaroid-caption { flex-direction: column; align-items: flex-start; gap: 0.1rem; margin-top: 0.55rem; }
-  .polaroid-caption h3 { font-size: 1rem; }
-  .polaroid-sub { font-size: 0.7rem; }
-
-  /* Cake plate pedestal */
-  .plate-cards-grid { row-gap: 3.4rem; padding-top: 2.6rem; }
-  .cake-pedestal-card { padding: 4.7rem 0.7rem 0.85rem; border-radius: 22px; }
-  .pedestal-plate { width: 106px; height: 106px; top: -42px; padding: 4px; }
-  .cake-pedestal-card h3 { font-size: 1.02rem; }
-  .cake-pedestal-card p { font-size: 0.7rem; margin-bottom: 0.6rem; }
-  .pedestal-price-row { flex-direction: column; gap: 0.45rem; }
-  .pedestal-price-row strong { font-size: 0.88rem; }
-
-  /* Glass poster */
-  .glass-poster { border-radius: 20px; aspect-ratio: 3 / 4.1; }
-  .glass-badge-top { top: 0.55rem; left: 0.55rem; padding: 0.22rem 0.55rem; }
-  .glass-float-panel { left: 0.45rem; right: 0.45rem; bottom: 0.45rem; padding: 0.55rem 0.7rem; border-radius: 14px; }
-  .glass-float-panel h3 { font-size: 0.95rem; }
-  .glass-float-panel span { font-size: 0.74rem; }
-  .glass-float-panel .glass-arrow-btn { display: none; }
-
-  /* Ribbon */
-  .ribbon-card { padding: 0.4rem; border-radius: 20px; }
-  .ribbon-inner { border-radius: 16px; }
-  .ribbon-body { padding: 0.65rem 0.65rem 0.75rem; gap: 0.4rem; }
-  .ribbon-body h3 { font-size: 1rem; }
-  .ribbon-opts span { padding: 0.15rem 0.45rem; }
-  .ribbon-cta { padding: 0.6rem 0.5rem; font-size: 0.76rem; }
-  .corner-price-ribbon { width: 96px; right: -26px; top: 12px; font-size: 0.7rem; }
 }
 
-/* Under 360px (e.g. 320px phones): keep one per row, but tidy the view switcher */
+/* Narrowest phones: logo already spells "Call For Cake"; drop the duplicate text */
 @media (max-width: 359px) {
-  .view-btn-num { display: none; }
-  .view-btn { padding-inline: 0.7rem; }
+  .brand-name { display: none; }
+  .brand-logo-wrap,
+  .site-header.scrolled .brand-logo-wrap { --logo: 62px; }
 }
 
 /* Phones in landscape: very little height to work with */
 @media (max-height: 520px) and (orientation: landscape) {
   .site-header { padding: 0.4rem 0; }
-  .brand-logo-wrap { width: 44px; height: 44px; }
+  .brand-logo-wrap,
+  .site-header.scrolled .brand-logo-wrap { --logo: 56px; }
 
   /* Product modal: photo beside the options instead of filling the screen */
   .product-modal-grid { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
@@ -2847,4 +2016,17 @@ footer[id] {
     transform: translateX(-50%) translateY(-16px);
   }
   .toast.show { transform: translateX(-50%) translateY(0); }
+}
+
+/* Store cards: area + PIN code always stay on the same line */
+.store-address .addr-keep { white-space: nowrap; }
+
+.about-signoff {
+  font-style: italic;
+}
+.about-signoff strong {
+  font-style: normal;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  color: var(--cocoa);
 }
