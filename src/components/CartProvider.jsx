@@ -450,14 +450,6 @@ export default function CartProvider({ children }) {
                 <div className="footer-logo-wrap">
                   <img src={BRAND.logoFooter} alt="Call For Cake Footer Logo" loading="lazy" decoding="async" />
                 </div>
-                <div>
-                  <div style={{ fontFamily: "var(--font-serif)", fontSize: "1.4rem", fontWeight: 600 }}>
-                    Call For Cake
-                  </div>
-                  <div style={{ fontSize: "0.78rem", color: "#ffc2d4" }}>
-                    {BRAND.tagline}
-                  </div>
-                </div>
               </div>
               <div className="footer-contact">
                 <a href={`mailto:${BRAND.email}`}>E-mail: {BRAND.email}</a>
