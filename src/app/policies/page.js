@@ -6,6 +6,26 @@ export const metadata = {
   title: "Policies – CallForCake",
 };
 
+// Break a long policy paragraph into one point per sentence.
+// A sentence ends at . ! or ? followed by a space and a capital letter, digit,
+// opening quote/bracket, or "callforcake" (the site name is written lower-case).
+function toPoints(text) {
+  return text
+    .split(/(?<=[.!?])\s+(?=[A-Z0-9“"‘(]|callforcake)/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function Points({ items }) {
+  return (
+    <ul className="policy-points">
+      {items.flatMap(toPoints).map((pt, i) => (
+        <li key={i}>{pt}</li>
+      ))}
+    </ul>
+  );
+}
+
 export default function PoliciesPage() {
   return (
     <>
@@ -16,9 +36,13 @@ export default function PoliciesPage() {
           <h1 className="section-title" style={{ fontSize: "clamp(2.2rem, 4.4vw, 3.5rem)" }}>
             Our <em>Policies</em>
           </h1>
-          <p className="section-sub" style={{ marginInline: "auto" }}>
-            {Object.values(POLICIES).map((p) => p.title).join(" · ")}
-          </p>
+          <nav className="policy-jump" aria-label="Policies on this page">
+            {Object.entries(POLICIES).map(([key, p]) => (
+              <a key={key} href={`#${key}`}>
+                {p.title}
+              </a>
+            ))}
+          </nav>
         </div>
       </section>
 
@@ -30,21 +54,17 @@ export default function PoliciesPage() {
               id={key}
               className="bento-card policy-card"
             >
-              <h2 style={{ fontSize: "1.75rem", marginBottom: "0.55rem" }}>
-                {pol.title}
-              </h2>
+              <h2 className="policy-title">{pol.title}</h2>
               {pol.summaryHeading && <h3 className="policy-subhead">{pol.summaryHeading}</h3>}
-              <p className="policy-text">{pol.summary}</p>
+              <Points items={[pol.summary]} />
               {pol.sections?.map((sec) => (
                 <section key={sec.heading}>
                   <h3 className="policy-subhead">{sec.heading}</h3>
-                  {sec.text.map((t, i) => (
-                    <p key={i} className="policy-text">{t}</p>
-                  ))}
+                  <Points items={sec.text} />
                 </section>
               ))}
               {pol.points && (
-                <ul className="policy-list">
+                <ul className="policy-points">
                   {pol.points.map((pt, i) =>
                     typeof pt === "string" ? (
                       <li key={i}>{pt}</li>
