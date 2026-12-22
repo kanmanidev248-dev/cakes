@@ -19,9 +19,9 @@ export default function AboutPage() {
       <section className="hero" style={{ paddingBottom: "2.2rem" }}>
         <PinkGlazeDrip compact />
         <div className="container" style={{ textAlign: "center", paddingTop: "0.75rem" }}>
-          <span className="eyebrow">Welcome to Call for Cake!</span>
+          <span className="eyebrow">Since 2012</span>
           <h1 className="section-title" style={{ fontSize: "clamp(2.2rem, 4.4vw, 3.5rem)" }}>
-            Baking Memories <em>Since 2012</em>
+            About <em>Us</em>
           </h1>
           <p className="section-sub" style={{ marginInline: "auto" }}>
             {BRAND.tagline} — What started as a humble venture in 2012 has blossomed into a beloved cake shop, known for its quality, creativity, and heart.
@@ -42,9 +42,9 @@ export default function AboutPage() {
             </div>
 
             <div>
-              <span className="eyebrow">About Us</span>
+              <span className="eyebrow">Our Journey</span>
               <h2 className="section-title">
-                Passion, Perseverance &amp; <em>Pure Joy</em>
+                Welcome to <em>Call for Cake!</em>
               </h2>
               <div className="about-copy">
                 {ABOUT_STORY.map((para, i) => (
@@ -57,17 +57,17 @@ export default function AboutPage() {
                 </p>
               </div>
               <div className="about-milestones">
-                <span>Est. 2012</span>
-                <span>Handcrafted Daily</span>
-                <span>Egg &amp; Pure Eggless</span>
-                <span>Coimbatore</span>
+                <span>Since 2012</span>
+                <span>4 Hrs Delivery</span>
+                <span>Egg &amp; Eggless</span>
+                <span>6 Stores in Coimbatore</span>
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "0.85rem", marginTop: "1.6rem" }}>
                 <Link href="/cakes" className="btn btn-berry">
                   Shop Cakes →
                 </Link>
                 <Link href="/stores" className="btn btn-soft">
-                  Visit Us
+                  Contact Us
                 </Link>
               </div>
             </div>

@@ -11,66 +11,37 @@ import {
   getVariantPrice,
 } from "../lib/data";
 
-// 4 clean, logo-board-free cake photos from callforcake.com for the Hero 3D Deck!
-const DECK_IDS = ["gulkand", "plum-cake", "berry-berry", "tea-cake"];
+// Hero deck: the live site's Christmas & New Year cakes first, then two 4 Hrs Delivery cakes
+const DECK_IDS = ["plum-cake", "tea-cake", "gulkand", "berry-berry"];
 
+// Plate titles use plain category names; the summary line under each is built
+// from the product data (count + lowest price), so it always matches the menu.
 const FLAVOR_PLATES = [
   {
     id: "festive",
-    label: "Holiday",
+    label: "Christmas",
     title: "Christmas & New Year Cakes",
-    desc: "Order Plum Cake and Tea Cake in Coimbatore, with or without icing. Christmas Day (25 December 2026): in-store pickup only.",
+    desc: "Order Plum Cake and Tea Cake in Coimbatore, with or without icing.",
+    cta: "Shop Christmas & New Year cakes",
     image: "/images/cake-plum-cake.webp",
     filterKey: "christmas",
   },
-  {
-    id: "chocolate",
-    label: "Chocolate",
-    title: "Velvety Chocolate Creations",
-    desc: "Rich Creamy Truffle, Crunchy Chocolate, Vancho, Oreo, KitKat & Choco Orange layered with silky ganache.",
-    image: "/images/cake-creamy-truffle.webp",
-    filterKey: "chocolate",
-  },
-  {
-    id: "fusion",
-    label: "Desi Fusion",
-    title: "Coimbatore's Fusion Favorites",
-    desc: "Aromatic Rasamalai, Rosemilk, Gulkand, Pistah, Rosepetal & Honey Almond cakes made for family celebrations.",
-    image: "/images/cake-gulkand.webp",
-    filterKey: "fusion",
-  },
-  {
-    id: "forest",
-    label: "Forest",
-    title: "Black & White Forest Swirls",
-    desc: "Whipped cream classics paired with cherry, mango, strawberry, raspberry, pineapple & blueberry curls.",
-    image: "/images/cake-berry-berry.webp",
-    filterKey: "forest",
-  },
-  {
-    id: "fruit",
-    label: "Fresh Fruit",
-    title: "Light Tropical & Berry Cakes",
-    desc: "Airy sponge cakes packed with fresh mango, litchi, pineapple, strawberry, blueberry & watermelon notes.",
-    image: "/images/cake-marvellous-mango.webp",
-    filterKey: "fruit",
-  },
-  {
-    id: "classic",
-    label: "Classics",
-    title: "Timeless Celebration Staples",
-    desc: "Butterscotch, Caramel Gateaux, pure eggless Red Velvet, Rainbow & Vanilla Supreme — loved by every age.",
-    image: "/images/cake-vanilla-supreme.webp",
-    filterKey: "classic",
-  },
+  { id: "chocolate", label: "Chocolate", title: "Chocolate Cakes", image: "/images/cake-creamy-truffle.webp", filterKey: "chocolate" },
+  { id: "fusion", label: "Desi Fusion", title: "Desi Fusion Cakes", image: "/images/cake-gulkand.webp", filterKey: "fusion" },
+  { id: "forest", label: "Forest", title: "Black & White Forest Cakes", image: "/images/cake-berry-berry.webp", filterKey: "forest" },
+  { id: "fruit", label: "Fruit", title: "Fruit Cakes", image: "/images/cake-marvellous-mango.webp", filterKey: "fruit" },
+  { id: "classic", label: "Classic", title: "Classic Cakes", image: "/images/cake-vanilla-supreme.webp", filterKey: "classic" },
 ];
 
-const FLIP_FEATURED_IDS = [
-  "plum-cake",
-  "berry-berry",
-  "gulkand",
-  "tea-cake",
-];
+function plateSummary(plate) {
+  if (plate.desc) return plate.desc;
+  const list = PRODUCTS.filter((p) => p.flavor === plate.filterKey);
+  const from = Math.min(...list.map((p) => p.minPrice));
+  return `${list.length} cakes in our 4 Hrs Delivery range, from ${formatINR(from)}. Available in 500 gm and 1 kg, Egg or Eggless.`;
+}
+
+// First four cakes from the live site's "Best Selling" tab
+const FLIP_FEATURED_IDS = ["creamy-truffle", "crunchy-chocolate", "butterscotch", "black-forest"];
 
 function getPriceRows(product) {
   const opts = getVariantOptions(product);
@@ -142,12 +113,12 @@ export default function HomePage() {
                 </h1>
 
                 <p className="hero-sub">
-                  Whether it’s a birthday, anniversary, or just because, our handcrafted cakes are made to delight. Explore our wide range of flavors and custom designs!
+                  Order Plum Cake and Tea Cake in Coimbatore, with or without icing.
                 </p>
 
                 <div className="hero-actions">
-                  <Link href="/cakes" className="btn btn-berry">
-                    Explore All Cakes
+                  <Link href="/cakes?tab=christmas" className="btn btn-berry">
+                    Shop Christmas &amp; New Year cakes
                   </Link>
                   <button type="button" className="btn btn-soft" onClick={surpriseCake}>
                     Surprise Me ✨
@@ -161,7 +132,7 @@ export default function HomePage() {
                   </div>
                   <div>
                     <strong>4 Hrs</strong>
-                    <span>Express Delivery</span>
+                    <span>Delivery</span>
                   </div>
                   <div>
                     <strong>6</strong>
@@ -186,7 +157,7 @@ export default function HomePage() {
                       >
                         <img src={p.image} alt={p.name} decoding="async" fetchPriority={pos === 0 ? "high" : "low"} />
                         <span className="deck-top-tag">
-                          {p.category === "christmas" ? "Holiday Special" : "4 Hrs Delivery"}
+                          {p.category === "christmas" ? "Christmas & New Year" : "4 Hrs Delivery"}
                         </span>
                         <div className="deck-card-info">
                           <div className="deck-card-head">
@@ -199,7 +170,7 @@ export default function HomePage() {
                               : "500 gm / 1 kg · Egg & Eggless"}
                           </div>
                           <div style={{ fontSize: "0.76rem", fontWeight: 700, color: "var(--berry)" }}>
-                            {pos === 0 ? "Tap to customize & order →" : "Tap to bring forward"}
+                            {pos === 0 ? "Select options →" : "Tap to bring forward"}
                           </div>
                         </div>
                       </article>
@@ -238,9 +209,9 @@ export default function HomePage() {
       <section className="section section-white">
         <div className="container">
           <div className="section-head">
-            <span className="eyebrow">Fresh Cake Delivery in Coimbatore</span>
+            <span className="eyebrow">4 Hrs Delivery</span>
             <h2 className="section-title">
-              Delicious Cakes for <em>Every Celebration!</em>
+              Fresh Cake Delivery in <em>Coimbatore</em>
             </h2>
             <p className="section-sub">
               Swift and scrumptious cake delivery at your doorstep in 4hrs.
@@ -275,7 +246,7 @@ export default function HomePage() {
                 {activePlate.title}
               </h3>
               <p style={{ color: "var(--cocoa-soft)", fontSize: "0.95rem" }}>
-                {activePlate.desc}
+                {plateSummary(activePlate)}
               </p>
 
               <div className="fs-pills">
@@ -300,7 +271,7 @@ export default function HomePage() {
                   }
                   className="btn btn-berry btn-sm"
                 >
-                  Open {activePlate.label} Page →
+                  {activePlate.cta || `Shop ${activePlate.label} Cakes`} →
                 </Link>
               </div>
             </div>
@@ -312,12 +283,12 @@ export default function HomePage() {
       <section className="section section-blush">
         <div className="container">
           <div className="section-head">
-            <span className="eyebrow">Interactive Flip Cards</span>
+            <span className="eyebrow">Best Selling</span>
             <h2 className="section-title">
-              Flip To See <em>Every Price &amp; Option</em>
+              Delicious Cakes for <em>Every Celebration!</em>
             </h2>
             <p className="section-sub">
-              Hover or tap any bestseller card to flip it in 3D and inspect full 500 gm / 1 kg pricing instantly.
+              Whether it’s a birthday, anniversary, or just because, our handcrafted cakes are made to delight. Explore our wide range of flavors and custom designs!
             </p>
           </div>
 
@@ -361,7 +332,7 @@ export default function HomePage() {
                         openCustomize(p);
                       }}
                     >
-                      Customize &amp; Order
+                      Select options
                     </button>
                   </div>
                 </div>
@@ -371,7 +342,7 @@ export default function HomePage() {
 
           <div style={{ textAlign: "center", marginTop: "2.4rem" }}>
             <Link href="/cakes" className="btn btn-plum">
-              Browse All Cakes →
+              Shop Cakes →
             </Link>
           </div>
         </div>
@@ -383,27 +354,27 @@ export default function HomePage() {
           <div className="teaser-grid">
             <Link href="/about" className="bento-card" style={{ padding: "1.8rem" }}>
               <span className="eyebrow">Since 2012</span>
-              <h3 style={{ fontSize: "1.55rem", marginBottom: "0.5rem" }}>Our Bakery Story</h3>
+              <h3 style={{ fontSize: "1.55rem", marginBottom: "0.5rem" }}>About Us</h3>
               <p style={{ color: "var(--cocoa-soft)", fontSize: "0.9rem", marginBottom: "1rem" }}>
-                What started as a humble venture in 2012 has blossomed into 6 beloved cake shops across Coimbatore.
+                Our journey began in 2012, with nothing more than a passion for baking and a dream to share our creations with the world.
               </p>
               <span style={{ color: "var(--berry)", fontWeight: 700, fontSize: "0.86rem" }}>Read About Us →</span>
             </Link>
 
             <Link href="/stores" className="bento-card" style={{ padding: "1.8rem" }}>
-              <span className="eyebrow">{BRANCHES.length} Locations</span>
-              <h3 style={{ fontSize: "1.55rem", marginBottom: "0.5rem" }}>Find Nearest Store</h3>
+              <span className="eyebrow">We are open</span>
+              <h3 style={{ fontSize: "1.55rem", marginBottom: "0.5rem" }}>Contact Us</h3>
               <p style={{ color: "var(--cocoa-soft)", fontSize: "0.9rem", marginBottom: "1rem" }}>
-                Sivananda Colony, GN Mills, Mathampalayam, Ganapathy, Thudiyalur &amp; Mettupalayam.
+                {BRANCHES.map((b) => b.name).join(", ")}.
               </p>
-              <span style={{ color: "var(--berry)", fontWeight: 700, fontSize: "0.86rem" }}>View All 6 Stores →</span>
+              <span style={{ color: "var(--berry)", fontWeight: 700, fontSize: "0.86rem" }}>Contact Us →</span>
             </Link>
 
             <Link href="/policies" className="bento-card" style={{ padding: "1.8rem" }}>
-              <span className="eyebrow">Good To Know</span>
-              <h3 style={{ fontSize: "1.55rem", marginBottom: "0.5rem" }}>Delivery &amp; Policies</h3>
+              <span className="eyebrow">Inform Links</span>
+              <h3 style={{ fontSize: "1.55rem", marginBottom: "0.5rem" }}>Policies</h3>
               <p style={{ color: "var(--cocoa-soft)", fontSize: "0.9rem", marginBottom: "1rem" }}>
-                4-hour delivery windows, Dec 25 in-store pickup notice, cancellation &amp; refund rules.
+                Privacy Policy, Terms &amp; Conditions, Shipping Policy and Refund &amp; Cancellation Policy.
               </p>
               <span style={{ color: "var(--berry)", fontWeight: 700, fontSize: "0.86rem" }}>Read Policies →</span>
             </Link>

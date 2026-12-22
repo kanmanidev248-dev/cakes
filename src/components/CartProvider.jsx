@@ -257,8 +257,8 @@ export default function CartProvider({ children }) {
                 type="button"
                 className="icon-btn bag-icon-btn"
                 onClick={() => setCartOpen(true)}
-                aria-label="Open cake bag"
-                title="Cake Bag"
+                aria-label="Open cart"
+                title="Cart"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
@@ -352,7 +352,7 @@ export default function CartProvider({ children }) {
             </div>
 
             <div className="footer-col">
-              <h4>We Are Open</h4>
+              <h4>We are open</h4>
               <ul className="footer-links">
                 {BRANCHES.map((b) => (
                   <li key={b.id}>
@@ -376,7 +376,7 @@ export default function CartProvider({ children }) {
             </div>
 
             <div className="footer-col">
-              <h4>Policies</h4>
+              <h4>Inform Links</h4>
               <ul className="footer-links">
                 <li><Link href="/policies#privacy">Privacy Policy</Link></li>
                 <li><Link href="/policies#terms">Terms &amp; Conditions</Link></li>
@@ -473,7 +473,7 @@ export default function CartProvider({ children }) {
                     <button type="button" onClick={() => setModalQty((q) => q + 1)}>+</button>
                   </div>
                   <button type="button" className="btn btn-berry" style={{ flex: 1 }} onClick={addToCart}>
-                    Add to Bag · {formatINR(modalTotal)}
+                    Add to cart · {formatINR(modalTotal)}
                   </button>
                 </div>
               </div>
@@ -515,10 +515,10 @@ export default function CartProvider({ children }) {
 
       {/* Shared Slide-Over Cart Drawer */}
       <div className={`drawer-backdrop${cartOpen ? " open" : ""}`} onClick={() => setCartOpen(false)} />
-      <aside className={`cart-drawer${cartOpen ? " open" : ""}`} aria-label="Cake bag">
+      <aside className={`cart-drawer${cartOpen ? " open" : ""}`} aria-label="Cart">
         <div className="drawer-head">
           <div>
-            <h3 style={{ fontSize: "1.4rem" }}>Your Cake Bag</h3>
+            <h3 style={{ fontSize: "1.4rem" }}>Your Cart</h3>
             <span style={{ fontSize: "0.76rem", color: "var(--cocoa-muted)" }}>
               Coimbatore delivery &amp; pickup
             </span>
@@ -529,10 +529,10 @@ export default function CartProvider({ children }) {
         <div className="drawer-body">
           {cart.length === 0 ? (
             <div style={{ textAlign: "center", padding: "3.5rem 1rem", color: "var(--cocoa-soft)" }}>
-              <h4 style={{ fontSize: "1.35rem", marginBottom: "0.4rem" }}>Your bag is empty</h4>
+              <h4 style={{ fontSize: "1.35rem", marginBottom: "0.4rem" }}>No products in the cart.</h4>
               <p style={{ fontSize: "0.85rem", marginBottom: "1.2rem" }}>Explore freshly baked cakes in Coimbatore.</p>
               <Link href="/cakes" className="btn btn-berry btn-sm" onClick={() => setCartOpen(false)}>
-                Browse All Cakes
+                Shop Cakes
               </Link>
             </div>
           ) : (

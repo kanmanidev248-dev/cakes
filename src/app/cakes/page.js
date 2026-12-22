@@ -72,7 +72,7 @@ function CakesCatalogInner() {
         <div className="container" style={{ textAlign: "center", paddingTop: "0.75rem" }}>
           <span className="eyebrow">Fresh Cake Delivery in Coimbatore</span>
           <h1 className="section-title" style={{ fontSize: "clamp(2.2rem, 4.4vw, 3.5rem)" }}>
-            All <em>Handcrafted</em> Cakes
+            Shop <em>Cakes</em>
           </h1>
           <p className="section-sub" style={{ marginInline: "auto" }}>
             Swift and scrumptious cake delivery at your doorstep in 4hrs.
@@ -212,7 +212,7 @@ function CakesCatalogInner() {
                           openCustomize(p);
                         }}
                       >
-                        Order Now
+                        Select options
                       </button>
                     </div>
                   </div>

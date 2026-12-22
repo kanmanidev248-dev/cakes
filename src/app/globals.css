@@ -1885,6 +1885,17 @@ footer[id] {
 }
 .policy-card:hover { transform: none; }
 .policy-list a { overflow-wrap: anywhere; }
+.policy-text { color: var(--cocoa-soft); font-size: 0.9rem; line-height: 1.7; margin-bottom: 0.5rem; overflow-wrap: anywhere; }
+.policy-subhead {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--berry);
+  margin: 1.15rem 0 0.4rem;
+}
+.policy-sublist { margin: 0.5rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.3rem; list-style: circle; }
 
 /* Cart quantity stepper: real buttons, not 21x18 glyphs (all screen sizes) */
 .mini-qty { gap: 0.15rem; padding: 0.15rem; }

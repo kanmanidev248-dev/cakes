@@ -1,9 +1,9 @@
 import Link from "next/link";
 import PinkGlazeDrip from "../../components/PinkGlazeDrip";
-import { BRAND, POLICIES } from "../../lib/data";
+import { POLICIES } from "../../lib/data";
 
 export const metadata = {
-  title: "Delivery & Policies | Call For Cake Coimbatore",
+  title: "Policies – CallForCake",
 };
 
 export default function PoliciesPage() {
@@ -12,12 +12,12 @@ export default function PoliciesPage() {
       <section className="hero" style={{ paddingBottom: "2.2rem" }}>
         <PinkGlazeDrip compact />
         <div className="container" style={{ textAlign: "center", paddingTop: "1rem" }}>
-          <span className="eyebrow">Store Information</span>
+          <span className="eyebrow">Inform Links</span>
           <h1 className="section-title" style={{ fontSize: "clamp(2.2rem, 4.4vw, 3.5rem)" }}>
-            Delivery &amp; <em>Policies</em>
+            Our <em>Policies</em>
           </h1>
           <p className="section-sub" style={{ marginInline: "auto" }}>
-            {BRAND.festiveNotice}
+            {Object.values(POLICIES).map((p) => p.title).join(" · ")}
           </p>
         </div>
       </section>
@@ -33,20 +33,40 @@ export default function PoliciesPage() {
               <h2 style={{ fontSize: "1.75rem", marginBottom: "0.55rem" }}>
                 {pol.title}
               </h2>
-              <p style={{ color: "var(--cocoa-soft)", marginBottom: "0.4rem" }}>
-                {pol.summary}
-              </p>
-              <ul className="policy-list">
-                {pol.points.map((pt, i) => (
-                  <li key={i}>{pt}</li>
-                ))}
-              </ul>
+              {pol.summaryHeading && <h3 className="policy-subhead">{pol.summaryHeading}</h3>}
+              <p className="policy-text">{pol.summary}</p>
+              {pol.sections?.map((sec) => (
+                <section key={sec.heading}>
+                  <h3 className="policy-subhead">{sec.heading}</h3>
+                  {sec.text.map((t, i) => (
+                    <p key={i} className="policy-text">{t}</p>
+                  ))}
+                </section>
+              ))}
+              {pol.points && (
+                <ul className="policy-list">
+                  {pol.points.map((pt, i) =>
+                    typeof pt === "string" ? (
+                      <li key={i}>{pt}</li>
+                    ) : (
+                      <li key={i}>
+                        {pt.text}
+                        <ul className="policy-sublist">
+                          {pt.sub.map((s) => (
+                            <li key={s}>{s}</li>
+                          ))}
+                        </ul>
+                      </li>
+                    )
+                  )}
+                </ul>
+              )}
             </article>
           ))}
 
           <div style={{ textAlign: "center", marginTop: "1rem" }}>
             <Link href="/cakes" className="btn btn-berry">
-              Back to All 44 Cakes →
+              Shop Cakes →
             </Link>
           </div>
         </div>
