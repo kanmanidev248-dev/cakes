@@ -1,20 +1,28 @@
-import { Inter, Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
 import CartProvider from "../components/CartProvider";
 import "./globals.css";
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+// Fonts are self-hosted (src/fonts, SIL OFL) instead of next/font/google so the
+// build never depends on fetching from Google Fonts. Variable files: one file
+// per style covers every weight.
+const playfair = localFont({
+  src: [
+    { path: "../fonts/playfair-display-latin-wght-normal.woff2", weight: "400 900", style: "normal" },
+    { path: "../fonts/playfair-display-latin-wght-italic.woff2", weight: "400 900", style: "italic" },
+  ],
   variable: "--font-playfair",
   display: "swap",
+  fallback: ["Georgia", "serif"],
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+const inter = localFont({
+  src: [
+    { path: "../fonts/inter-latin-wght-normal.woff2", weight: "100 900", style: "normal" },
+    { path: "../fonts/inter-latin-wght-italic.woff2", weight: "100 900", style: "italic" },
+  ],
   variable: "--font-inter",
   display: "swap",
+  fallback: ["-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
 });
 
 export const metadata = {
