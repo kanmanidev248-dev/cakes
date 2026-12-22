@@ -112,7 +112,7 @@ p {
 
 section[id],
 footer[id] {
-  scroll-margin-top: 116px;
+  scroll-margin-top: 140px;
 }
 
 /* ---------- Top Announcement Utility Bar ---------- */
@@ -198,7 +198,7 @@ footer[id] {
 
 /* Logo artwork includes the "Come, eat your age!" line, so it needs room to read */
 .brand-logo-wrap {
-  --logo: 88px;
+  --logo: 120px;
   width: var(--logo);
   height: var(--logo);
   display: grid;
@@ -207,16 +207,16 @@ footer[id] {
   transition: width 260ms var(--ease), height 260ms var(--ease);
 }
 
-.site-header.scrolled .brand-logo-wrap { --logo: 66px; }
+.site-header.scrolled .brand-logo-wrap { --logo: 88px; }
 
 @media (max-width: 920px) {
-  .brand-logo-wrap { --logo: 76px; }
-  .site-header.scrolled .brand-logo-wrap { --logo: 62px; }
+  .brand-logo-wrap { --logo: 104px; }
+  .site-header.scrolled .brand-logo-wrap { --logo: 80px; }
 }
 
 @media (max-width: 640px) {
-  .brand-logo-wrap { --logo: 64px; }
-  .site-header.scrolled .brand-logo-wrap { --logo: 56px; }
+  .brand-logo-wrap { --logo: 92px; }
+  .site-header.scrolled .brand-logo-wrap { --logo: 72px; }
 }
 
 .brand-logo-wrap img {
@@ -1801,8 +1801,8 @@ footer[id] {
 @media (max-width: 400px) {
   .nav-shell { gap: 0.5rem; }
   .brand-link { gap: 0.45rem; min-width: 0; }
-  .brand-logo-wrap,
-  .site-header.scrolled .brand-logo-wrap { --logo: 58px; }
+  .brand-logo-wrap { --logo: 84px; }
+  .site-header.scrolled .brand-logo-wrap { --logo: 68px; }
   .nav-actions { gap: 0.35rem; }
   .icon-btn { width: 38px; height: 38px; }
   .top-utility-bar { padding: 0.4rem 0; }
@@ -1961,15 +1961,15 @@ footer[id] {
 
 /* Narrowest phones */
 @media (max-width: 359px) {
-  .brand-logo-wrap,
-  .site-header.scrolled .brand-logo-wrap { --logo: 62px; }
+  .brand-logo-wrap { --logo: 76px; }
+  .site-header.scrolled .brand-logo-wrap { --logo: 64px; }
 }
 
 /* Phones in landscape: very little height to work with */
 @media (max-height: 520px) and (orientation: landscape) {
   .site-header { padding: 0.4rem 0; }
   .brand-logo-wrap,
-  .site-header.scrolled .brand-logo-wrap { --logo: 56px; }
+  .site-header.scrolled .brand-logo-wrap { --logo: 64px; }
 
   /* Product modal: photo beside the options instead of filling the screen */
   .product-modal-grid { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
@@ -2439,7 +2439,7 @@ footer[id] {
   transition: background 200ms ease, color 200ms ease;
 }
 .policy-jump a:hover { background: var(--berry); color: #fff; }
-.policy-card { scroll-margin-top: 120px; }
+.policy-card { scroll-margin-top: 140px; }
 .policy-title { font-size: 1.75rem; margin-bottom: 0.55rem; }
 .policy-points {
   margin: 0.35rem 0 0.6rem;
@@ -2475,3 +2475,24 @@ footer[id] {
   .policy-jump a { display: grid; place-items: center; min-height: 44px; text-align: center; padding: 0.45rem 0.6rem; font-size: 0.8rem; }
 }
 .policy-points + .policy-points { margin-top: 0; }
+
+/* Footer: logo with the tagline set underneath, as in the header logo artwork */
+.site-footer .footer-brand {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+.footer-tagline {
+  margin: 0;
+  color: #ffc2d4;
+  font-size: 1.02rem;
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.footer-tagline strong { font-weight: 700; }
+@media (max-width: 920px) {
+  .site-footer .footer-tagline { text-align: center; }
+}
