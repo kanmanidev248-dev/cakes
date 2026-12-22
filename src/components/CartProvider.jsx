@@ -1,11 +1,12 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   BRAND,
   BRANCHES,
+  PRODUCTS,
   getVariantOptions,
   getVariantPrice,
 } from "../lib/data";
@@ -23,17 +24,59 @@ export function formatINR(amount) {
 }
 
 export const NAV_ITEMS = [
-  { href: "/", label: "Home" },
-  { href: "/cakes", label: "Shop Cakes" },
-  { href: "/about", label: "About Us" },
-  { href: "/stores", label: "Contact Us" },
-  { href: "/policies", label: "Policies" },
+  { href: "/", label: "Home", icon: "home" },
+  { href: "/cakes", label: "Shop Cakes", icon: "cake" },
+  { href: "/about", label: "About Us", icon: "info" },
+  { href: "/stores", label: "Contact Us", icon: "pin" },
+  { href: "/policies", label: "Policies", icon: "doc" },
 ];
+
+const ANNOUNCEMENT =
+  "Welcome to CallforCake. Kindly note, currently we only delivery to Coimbatore location!. Thank you for your love and support.";
+
+// Small line icons for the tab bar (24x24 grid, stroke = currentColor)
+const TAB_ICON_PATHS = {
+  home: ["M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"],
+  cake: [
+    "M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8",
+    "M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1",
+    "M2 21h20",
+    "M7 8v3",
+    "M12 8v3",
+    "M17 8v3",
+    "M7 4h.01",
+    "M12 4h.01",
+    "M17 4h.01",
+  ],
+  info: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M12 16v-4", "M12 8h.01"],
+  pin: ["M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z", "M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"],
+  doc: [
+    "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z",
+    "M14 2v4a2 2 0 0 0 2 2h4",
+    "M16 13H8",
+    "M16 17H8",
+    "M10 9H8",
+  ],
+};
+
+function TabIcon({ name }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {TAB_ICON_PATHS[name].map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
+  );
+}
 
 export default function CartProvider({ children }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchText, setSearchText] = useState("");
+  const searchRef = useRef(null);
+  const searchInputRef = useRef(null);
 
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -72,8 +115,42 @@ export default function CartProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    setMobileMenuOpen(false);
+    setSearchOpen(false);
   }, [pathname]);
+
+  // Search panel: focus the field on open, close on a click outside it
+  useEffect(() => {
+    if (!searchOpen) return;
+    searchInputRef.current?.focus();
+    const onDown = (e) => {
+      if (searchRef.current && !searchRef.current.contains(e.target)) setSearchOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("touchstart", onDown, { passive: true });
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("touchstart", onDown);
+    };
+  }, [searchOpen]);
+
+  const searchResults = useMemo(() => {
+    const q = searchText.trim().toLowerCase();
+    if (!q) return [];
+    return PRODUCTS.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q) ||
+        p.flavor.toLowerCase().includes(q)
+    );
+  }, [searchText]);
+
+  const submitSearch = (e) => {
+    e.preventDefault();
+    const q = searchText.trim();
+    if (!q) return;
+    setSearchOpen(false);
+    router.push(`/cakes?q=${encodeURIComponent(q)}`);
+  };
 
   const anyOverlay = cartOpen || !!modalProduct || accountOpen;
   useEffect(() => {
@@ -84,6 +161,7 @@ export default function CartProvider({ children }) {
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === "Escape") {
+        setSearchOpen(false);
         setModalProduct(null);
         setAccountOpen(false);
         setCartOpen(false);
@@ -176,9 +254,15 @@ export default function CartProvider({ children }) {
       {/* Top Announcement Bar (Notice Left + Social Media Icons Right) */}
       <div className="top-utility-bar">
         <div className="container top-utility-inner">
-          <p className="top-utility-text">
-            Welcome to CallforCake. Kindly note, currently we only delivery to Coimbatore location!. Thank you for your love and support.
-          </p>
+          <div className="top-marquee" role="marquee" aria-label={ANNOUNCEMENT}>
+            <div className="top-marquee-track">
+              {[0, 1, 2, 3].map((i) => (
+                <span key={i} className="top-utility-text" aria-hidden={i > 0 ? "true" : undefined}>
+                  {ANNOUNCEMENT}
+                </span>
+              ))}
+            </div>
+          </div>
           <div className="top-utility-social">
             <a
               href={BRAND.social[1].url}
@@ -223,17 +307,16 @@ export default function CartProvider({ children }) {
               </div>
             </Link>
 
+            {/* Desktop menu (hidden at 920px and below, where the tab bar takes over) */}
             <nav className="nav-pill-group" aria-label="Primary navigation">
               {NAV_ITEMS.map((item) => {
-                const isActive =
-                  item.href === "/"
-                    ? pathname === "/"
-                    : pathname.startsWith(item.href);
+                const isActive = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     className={`nav-link${isActive ? " active" : ""}`}
+                    aria-current={isActive ? "page" : undefined}
                   >
                     {item.label}
                   </Link>
@@ -242,6 +325,20 @@ export default function CartProvider({ children }) {
             </nav>
 
             <div className="nav-actions">
+              <button
+                type="button"
+                className={`icon-btn${searchOpen ? " is-on" : ""}`}
+                onClick={() => setSearchOpen((v) => !v)}
+                aria-label="Search cakes"
+                aria-expanded={searchOpen}
+                aria-controls="siteSearch"
+                title="Search"
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+              </button>
               <button
                 type="button"
                 className="icon-btn"
@@ -267,33 +364,82 @@ export default function CartProvider({ children }) {
                 </svg>
                 <span className="bag-count-dot">{cartCount}</span>
               </button>
-              <button
-                type="button"
-                className="icon-btn mobile-toggle"
-                onClick={() => setMobileMenuOpen((v) => !v)}
-                aria-label="Toggle menu"
-                aria-expanded={mobileMenuOpen}
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="4" y1="7" x2="20" y2="7" />
-                  <line x1="4" y1="12" x2="20" y2="12" />
-                  <line x1="4" y1="17" x2="20" y2="17" />
-                </svg>
-              </button>
             </div>
           </div>
 
-          <nav
-            className={`mobile-drawer${mobileMenuOpen ? " open" : ""}`}
-            aria-label="Mobile navigation"
-          >
-            {NAV_ITEMS.map((item) => (
-              <Link key={item.href} href={item.href} className="nav-link">
-                {item.label}
-              </Link>
-            ))}
+          {/* Mobile tab bar: fixed to the bottom of the screen at 920px and below */}
+          <nav className="nav-tabs" aria-label="Main">
+            {NAV_ITEMS.map((item) => {
+              const isActive = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`nav-tab${isActive ? " active" : ""}`}
+                  aria-current={isActive ? "page" : undefined}
+                >
+                  <TabIcon name={item.icon} />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
           </nav>
         </div>
+
+        {/* Search panel, opened from the search icon */}
+        {searchOpen && (
+          <div className="search-panel" id="siteSearch" ref={searchRef}>
+            <div className="container">
+              <form className="search-panel-box" role="search" onSubmit={submitSearch}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  placeholder="Search cakes..."
+                  aria-label="Search cakes"
+                  enterKeyHint="search"
+                />
+                <button type="submit" className="btn btn-berry btn-sm">Search</button>
+              </form>
+              {searchText.trim() && (
+                <div className="search-results">
+                  {searchResults.length === 0 ? (
+                    <p className="search-empty">No cakes matched “{searchText.trim()}”.</p>
+                  ) : (
+                    <>
+                      <ul>
+                        {searchResults.slice(0, 6).map((p) => (
+                          <li key={p.id}>
+                            <button
+                              type="button"
+                              className="search-hit"
+                              onClick={() => {
+                                setSearchOpen(false);
+                                openCustomize(p);
+                              }}
+                            >
+                              <img src={p.image} alt="" loading="lazy" decoding="async" />
+                              <span className="search-hit-name">{p.name}</span>
+                              <span className="search-hit-price">From {formatINR(p.minPrice)}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                      <button type="button" className="search-all" onClick={submitSearch}>
+                        See all {searchResults.length} result{searchResults.length === 1 ? "" : "s"} →
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </header>
 
       <main>{children}</main>

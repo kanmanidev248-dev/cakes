@@ -1,7 +1,7 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import PinkGlazeDrip from "../../components/PinkGlazeDrip";
 import { formatINR, useCart } from "../../components/CartProvider";
 import { PRODUCTS, getVariantOptions, getVariantPrice } from "../../lib/data";
@@ -17,24 +17,73 @@ function getPriceRows(product) {
   return rows;
 }
 
+const CATEGORY_OPTIONS = [
+  ["all", "All Cakes", () => true],
+  ["bestsellers", "Best Selling", (p) => p.isBestSeller],
+  ["new", "New Arrivals", (p) => p.isNew],
+  ["christmas", "Christmas & New Year", (p) => p.category === "christmas"],
+  ["4-hrs", "4 Hrs Delivery", (p) => p.category === "4-hrs"],
+];
+
+const FLAVOUR_OPTIONS = [
+  ["all", "All Flavours"],
+  ["chocolate", "Chocolate"],
+  ["forest", "Forest"],
+  ["fusion", "Desi Fusion"],
+  ["fruit", "Fruit"],
+  ["classic", "Classic"],
+  ["festive", "Festive"],
+];
+
+function ListBox({ title, options, value, onChange, countFor }) {
+  return (
+    <div className="list-box">
+      <h2 className="list-box-title">{title}</h2>
+      <ul className="list-box-items">
+        {options.map(([key, label]) => (
+          <li key={key}>
+            <button
+              type="button"
+              className={`list-box-item${value === key ? " active" : ""}`}
+              aria-pressed={value === key}
+              onClick={() => onChange(key)}
+            >
+              <span>{label}</span>
+              <span className="list-box-count">{countFor(key)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function CakesCatalogInner() {
   const searchParams = useSearchParams();
   const initialTab = searchParams.get("tab") || "all";
   const initialFlavor = searchParams.get("flavor") || "all";
 
+  // Search text comes from the header search (/cakes?q=...)
+  const searchQuery = searchParams.get("q") || "";
+  const router = useRouter();
+
   const { openCustomize } = useCart();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [activeFlavor, setActiveFlavor] = useState(initialFlavor);
-  const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("featured");
   const [flippedIds, setFlippedIds] = useState({});
 
+  // A new header search looks across every cake, not just the current filter
+  useEffect(() => {
+    if (searchQuery) {
+      setActiveTab("all");
+      setActiveFlavor("all");
+    }
+  }, [searchQuery]);
+
   const filteredProducts = useMemo(() => {
-    let list = [...PRODUCTS];
-    if (activeTab === "bestsellers") list = list.filter((p) => p.isBestSeller);
-    else if (activeTab === "new") list = list.filter((p) => p.isNew);
-    else if (activeTab === "christmas") list = list.filter((p) => p.category === "christmas");
-    else if (activeTab === "4-hrs") list = list.filter((p) => p.category === "4-hrs");
+    const inTab = (CATEGORY_OPTIONS.find(([k]) => k === activeTab) || CATEGORY_OPTIONS[0])[2];
+    let list = PRODUCTS.filter(inTab);
 
     if (activeFlavor !== "all") list = list.filter((p) => p.flavor === activeFlavor);
 
@@ -58,12 +107,17 @@ function CakesCatalogInner() {
 
   const hasFilter = activeTab !== "all" || activeFlavor !== "all" || searchQuery.trim() !== "";
 
+  const clearSearch = () => router.replace("/cakes", { scroll: false });
+
   const resetFilters = () => {
     setActiveTab("all");
     setActiveFlavor("all");
-    setSearchQuery("");
     setSortBy("featured");
+    if (searchQuery) clearSearch();
   };
+
+  const categoryCount = (key) => PRODUCTS.filter(CATEGORY_OPTIONS.find(([k]) => k === key)[2]).length;
+  const flavourCount = (key) => (key === "all" ? PRODUCTS.length : PRODUCTS.filter((p) => p.flavor === key).length);
 
   return (
     <>
@@ -82,89 +136,57 @@ function CakesCatalogInner() {
 
       <section className="section section-white" style={{ paddingTop: "2rem" }}>
         <div className="container">
-          <div className="menu-toolbar">
-            <div className="toolbar-line">
-              <div className="pill-group">
-                {[
-                  ["all", "All Cakes"],
-                  ["bestsellers", "Best Selling"],
-                  ["new", "New Arrivals"],
-                  ["christmas", "Christmas & New Year"],
-                  ["4-hrs", "4 Hrs Delivery"],
-                ].map(([k, label]) => (
-                  <button
-                    key={k}
-                    type="button"
-                    className={`tab-pill${activeTab === k ? " active" : ""}`}
-                    onClick={() => setActiveTab(k)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
+          <div className="catalog-layout">
+            <aside className="catalog-filters" aria-label="Filter cakes">
+              <ListBox
+                title="Cake Categories"
+                options={CATEGORY_OPTIONS}
+                value={activeTab}
+                onChange={setActiveTab}
+                countFor={categoryCount}
+              />
+              <ListBox
+                title="Flavours"
+                options={FLAVOUR_OPTIONS}
+                value={activeFlavor}
+                onChange={setActiveFlavor}
+                countFor={flavourCount}
+              />
+            </aside>
 
-              <div className="search-sort">
-                <div className="search-box">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="11" cy="11" r="8" />
-                    <path d="m21 21-4.3-4.3" />
-                  </svg>
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search cakes..."
-                    aria-label="Search cakes"
-                  />
-                </div>
-                <select
-                  className="sort-box"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  aria-label="Sort cakes"
-                >
-                  <option value="featured">Sort: Popularity</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
-                  <option value="name-asc">Name: A to Z</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="toolbar-line">
-              <div className="pill-group">
-                {[
-                  ["all", "All Flavors"],
-                  ["chocolate", "Chocolate"],
-                  ["forest", "Forest"],
-                  ["fusion", "Desi Fusion"],
-                  ["fruit", "Fruit"],
-                  ["classic", "Classic"],
-                  ["festive", "Festive"],
-                ].map(([k, label]) => (
-                  <button
-                    key={k}
-                    type="button"
-                    className={`tab-pill${activeFlavor === k ? " active" : ""}`}
-                    onClick={() => setActiveFlavor(k)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
+            <div className="catalog-main">
           <div className="counter-meta">
             <span>
               Showing {filteredProducts.length} of {PRODUCTS.length} cakes
             </span>
-            {hasFilter && (
-              <button type="button" onClick={resetFilters} style={{ color: "var(--berry)", fontWeight: 700 }}>
-                Reset ×
-              </button>
-            )}
+            <div className="counter-actions">
+              {hasFilter && (
+                <button type="button" className="reset-link" onClick={resetFilters}>
+                  Reset ×
+                </button>
+              )}
+              <select
+                className="sort-box"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                aria-label="Sort cakes"
+              >
+                <option value="featured">Sort: Popularity</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="name-asc">Name: A to Z</option>
+              </select>
+            </div>
           </div>
+
+          {searchQuery && (
+            <div className="search-chip-row">
+              <span className="search-chip">
+                Search: “{searchQuery}”
+                <button type="button" onClick={clearSearch} aria-label="Clear search">×</button>
+              </span>
+            </div>
+          )}
 
           {filteredProducts.length === 0 ? (
             <div style={{ textAlign: "center", padding: "3.5rem 1rem", borderRadius: "28px", background: "var(--bg-blush)" }}>
@@ -220,6 +242,8 @@ function CakesCatalogInner() {
               ))}
             </div>
           )}
+            </div>
+          </div>
         </div>
       </section>
     </>
