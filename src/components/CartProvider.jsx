@@ -302,9 +302,6 @@ export default function CartProvider({ children }) {
               <div className="brand-logo-wrap">
                 <img src={BRAND.logoHeader} alt="Call For Cake Logo" />
               </div>
-              <div>
-                <span className="brand-name">Call For Cake</span>
-              </div>
             </Link>
 
             {/* Desktop menu (hidden at 920px and below, where the tab bar takes over) */}
