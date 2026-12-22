@@ -32,12 +32,11 @@ export default function AboutPage() {
       <section className="section section-white" style={{ paddingTop: "2.2rem" }}>
         <div className="container">
           <div className="about-grid">
-            {/* Compact 4-Image Editorial Collage (Zero Empty White Space!) */}
+            {/* Scattered 4-photo collage: white-framed square prints, tilted & overlapping */}
             <div className="about-collage-4">
               {COLLAGE_PHOTOS.map((photo, idx) => (
-                <figure key={idx} className={`collage-tile tile-${idx + 1}`}>
+                <figure key={idx} className={`collage-tile tile-${idx + 1}`} title={photo.label}>
                   <img src={photo.src} alt={photo.alt} />
-                  <figcaption>{photo.label}</figcaption>
                 </figure>
               ))}
             </div>
