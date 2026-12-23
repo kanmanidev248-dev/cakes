@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import PinkGlazeDrip from "../components/PinkGlazeDrip";
 import { formatINR, useCart } from "../components/CartProvider";
+import { useSingleFlip } from "../components/useSingleFlip";
 import {
   BRANCHES,
   PRODUCTS,
@@ -58,7 +59,7 @@ export default function HomePage() {
   const { openCustomize, showToast } = useCart();
   const [deckIndex, setDeckIndex] = useState(0);
   const [activePlateId, setActivePlateId] = useState("festive");
-  const [flippedIds, setFlippedIds] = useState({});
+  const { isFlipped, toggleFlip } = useSingleFlip();
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -257,7 +258,8 @@ export default function HomePage() {
                     className="fs-mini-cake"
                     onClick={() => openCustomize(c)}
                   >
-                    {c.name} · {formatINR(c.minPrice)}
+                    <span className="fs-mini-name">{c.name}</span>
+                    <span className="fs-mini-price">{formatINR(c.minPrice)}</span>
                   </button>
                 ))}
               </div>
@@ -296,8 +298,9 @@ export default function HomePage() {
             {flipFeatured.map((p) => (
               <div
                 key={p.id}
-                className={`flip-card${flippedIds[p.id] ? " flipped" : ""}`}
-                onClick={() => setFlippedIds((prev) => ({ ...prev, [p.id]: !prev[p.id] }))}
+                data-flip-id={p.id}
+                className={`flip-card${isFlipped(p.id) ? " flipped" : ""}`}
+                onClick={() => toggleFlip(p.id)}
               >
                 <div className="flip-inner">
                   <div className="flip-face flip-front">

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import PinkGlazeDrip from "../../components/PinkGlazeDrip";
 import { formatINR, useCart } from "../../components/CartProvider";
 import { PRODUCTS, getVariantOptions, getVariantPrice } from "../../lib/data";
+import { useSingleFlip } from "../../components/useSingleFlip";
 
 function getPriceRows(product) {
   const opts = getVariantOptions(product);
@@ -35,10 +36,28 @@ const FLAVOUR_OPTIONS = [
   ["festive", "Festive"],
 ];
 
-function ListBox({ title, options, value, onChange, countFor }) {
+// Desktop: a box of option buttons. Phones and tablets (920px and below):
+// the same options in a drop-down list box, which CSS swaps in.
+function ListBox({ id, title, options, value, onChange, countFor }) {
   return (
     <div className="list-box">
-      <h2 className="list-box-title">{title}</h2>
+      <h2 className="list-box-title">
+        <label htmlFor={id}>{title}</label>
+      </h2>
+      <div className="list-box-select-wrap">
+        <select
+          id={id}
+          className="list-box-select"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        >
+          {options.map(([key, label]) => (
+            <option key={key} value={key}>
+              {label} ({countFor(key)})
+            </option>
+          ))}
+        </select>
+      </div>
       <ul className="list-box-items">
         {options.map(([key, label]) => (
           <li key={key}>
@@ -71,7 +90,7 @@ function CakesCatalogInner() {
   const [activeTab, setActiveTab] = useState(initialTab);
   const [activeFlavor, setActiveFlavor] = useState(initialFlavor);
   const [sortBy, setSortBy] = useState("featured");
-  const [flippedIds, setFlippedIds] = useState({});
+  const { isFlipped, toggleFlip } = useSingleFlip();
 
   // A new header search looks across every cake, not just the current filter
   useEffect(() => {
@@ -139,6 +158,7 @@ function CakesCatalogInner() {
           <div className="catalog-layout">
             <aside className="catalog-filters" aria-label="Filter cakes">
               <ListBox
+                id="filter-category"
                 title="Cake Categories"
                 options={CATEGORY_OPTIONS}
                 value={activeTab}
@@ -146,6 +166,7 @@ function CakesCatalogInner() {
                 countFor={categoryCount}
               />
               <ListBox
+                id="filter-flavour"
                 title="Flavours"
                 options={FLAVOUR_OPTIONS}
                 value={activeFlavor}
@@ -200,8 +221,9 @@ function CakesCatalogInner() {
               {filteredProducts.map((p) => (
                 <div
                   key={p.id}
-                  className={`flip-card${flippedIds[p.id] ? " flipped" : ""}`}
-                  onClick={() => setFlippedIds((prev) => ({ ...prev, [p.id]: !prev[p.id] }))}
+                  data-flip-id={p.id}
+                  className={`flip-card${isFlipped(p.id) ? " flipped" : ""}`}
+                  onClick={() => toggleFlip(p.id)}
                 >
                   <div className="flip-inner">
                     <div className="flip-face flip-front">

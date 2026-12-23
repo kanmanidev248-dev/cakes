@@ -2496,3 +2496,144 @@ footer[id] {
 @media (max-width: 920px) {
   .site-footer .footer-tagline { text-align: center; }
 }
+
+/* =========================================================================
+   Mobile round 3: compact product cards, one-row hero buttons,
+   3-up price pills, drop-down list boxes for categories and flavours
+   ========================================================================= */
+
+/* Desktop look of the price pills: "Name · ₹450" */
+.fs-mini-price::before { content: " · "; }
+
+/* Drop-down list boxes are only used on phones and tablets */
+.list-box-select-wrap { display: none; }
+.list-box-title label { cursor: inherit; }
+
+@media (max-width: 920px) {
+  /* Shop Cakes: categories and flavours each in a drop-down list box */
+  .catalog-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin-bottom: 1.1rem;
+  }
+  .list-box { padding: 0.75rem 0.8rem 0.85rem; border-radius: 18px; }
+  .list-box .list-box-items { display: none; }
+  .list-box-title { text-align: left; margin-bottom: 0.45rem; }
+  .list-box-title label { cursor: pointer; }
+  .list-box-select-wrap { display: block; position: relative; }
+  .list-box-select-wrap::after {
+    content: "";
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--berry);
+    border-bottom: 2px solid var(--berry);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+  .list-box-select {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.65rem 2.5rem 0.65rem 0.9rem;
+    border-radius: 14px;
+    border: 1px solid rgba(207, 47, 101, 0.22);
+    background: var(--bg-blush);
+    color: var(--cocoa);
+    font: inherit;
+    font-size: 16px; /* 16px stops iPhone zooming in when the list opens */
+    font-weight: 600;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .list-box-select:focus-visible { outline: 2px solid var(--berry); outline-offset: 2px; }
+}
+
+@media (max-width: 560px) {
+  .catalog-filters { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  /* Hero: both buttons smaller and side by side on one row */
+  .hero-actions {
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+    margin-top: 1.35rem;
+  }
+  .hero-actions .btn {
+    min-height: 44px;
+    padding: 0.55rem 0.7rem;
+    font-size: 0.72rem;
+    line-height: 1.2;
+    white-space: normal;
+    text-align: center;
+  }
+  .hero-actions .btn-berry { flex: 1 1 auto; }
+  .hero-actions .btn-soft { flex: 0 0 auto; white-space: nowrap; }
+
+  /* Fresh Cake Delivery: tighter card, price pills three to a row */
+  .fs-body { padding: 1.1rem 1rem 1.25rem; gap: 0.7rem; }
+  .fs-pills {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  .fs-mini-cake {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.1rem;
+    min-height: 46px;
+    padding: 0.4rem 0.55rem;
+    border-radius: 12px;
+    font-size: 0.72rem;
+    line-height: 1.2;
+    text-align: left;
+  }
+  .fs-mini-name { overflow-wrap: anywhere; }
+  .fs-mini-price { color: var(--berry); font-weight: 700; }
+  .fs-mini-cake:hover .fs-mini-price { color: #fff; }
+  .fs-mini-price::before { content: none; }
+
+  /* Product cards: shape closer to the square photo, so less is cut off,
+     and the back holds the prices without a big empty gap */
+  .flip-card { height: auto; aspect-ratio: 3 / 4; }
+  .flip-back { padding: 0.6rem; gap: 0.4rem; }
+  .flip-back h3 { font-size: 0.98rem; line-height: 1.2; }
+  /* Price list stretches to fill the card back: no empty gap above the button */
+  .flip-back .price-matrix {
+    flex: 1 1 auto;
+    align-content: space-evenly;
+    padding: 0.45rem 0.55rem;
+    gap: 0.25rem;
+  }
+  .flip-back .pm-row {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem;
+    font-size: 0.66rem;
+    line-height: 1.2;
+  }
+  .flip-back .pm-row span { min-width: 0; }
+  .flip-back .pm-row strong { font-size: 0.76rem; white-space: nowrap; }
+  .flip-back .btn { margin-top: 0 !important; }
+  .flip-back .btn { min-height: 36px; padding: 0.45rem 0.5rem; }
+
+  /* Product pop-up: show the whole square photo, nothing cropped */
+  .pm-media { aspect-ratio: 1 / 1; min-height: 0; }
+  .pm-content { gap: 0.8rem; }
+}
+
+/* One cake per row (under 360px): a square-ish card is plenty */
+@media (max-width: 359px) {
+  .flip-card { aspect-ratio: 4 / 5; }
+}
+/* 360–374px phones: a touch taller so the longest price labels still fit */
+@media (min-width: 360px) and (max-width: 374px) {
+  .flip-card { aspect-ratio: 2 / 3; }
+}
