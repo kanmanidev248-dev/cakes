@@ -22,7 +22,8 @@ const CATEGORY_OPTIONS = [
   ["all", "All Cakes", () => true],
   ["bestsellers", "Best Selling", (p) => p.isBestSeller],
   ["new", "New Arrivals", (p) => p.isNew],
-  ["christmas", "Christmas & New Year", (p) => p.category === "christmas"],
+  // 4th value: shorter name shown in the closed drop-down on phones
+  ["christmas", "Christmas & New Year", (p) => p.category === "christmas", "Christmas"],
   ["4-hrs", "4 Hrs Delivery", (p) => p.category === "4-hrs"],
 ];
 
@@ -49,7 +50,7 @@ function ListBox({ id, title, options, value, onChange, countFor }) {
         {/* What the visitor sees: the chosen option, free to wrap onto two lines.
             The real <select> lies invisibly on top, so a tap opens the phone's own list. */}
         <span className="list-box-current" aria-hidden="true">
-          <span className="list-box-current-label">{current[1]}</span>
+          <span className="list-box-current-label">{current[3] || current[1]}</span>
           <span className="list-box-count">{countFor(current[0])}</span>
         </span>
         <select

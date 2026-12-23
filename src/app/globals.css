@@ -2791,3 +2791,29 @@ html.scroll-locked body { overflow: hidden; }
   .list-box-current .list-box-count { display: none; }
   .list-box-current { padding-right: 1.6rem; }
 }
+
+/* ---------- Phones: even drop-downs, full-screen product pop-up ---------- */
+@media (max-width: 480px) {
+  /* Both boxes the same: chosen option on one line, count only in the open list */
+  .list-box-current .list-box-count { display: none; }
+  .list-box-current { padding-right: 1.7rem; font-size: 0.84rem; }
+  .list-box-current-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Product pop-up fills the screen: photo starts right at the top, no gap */
+  .backdrop { padding-top: 0; }
+  .backdrop .modal-card:not(.narrow) { max-height: 100%; border-radius: 0; }
+  @supports (height: 100dvh) {
+    .backdrop .modal-card:not(.narrow) { max-height: 100dvh; }
+  }
+}
+@media (max-width: 359px) {
+  .list-box { padding-inline: 0.5rem; }
+  .list-box-current { padding: 0.4rem 1.45rem 0.4rem 0.55rem; font-size: 0.78rem; }
+  .list-box-select-wrap::after { right: 0.6rem; }
+}
