@@ -39,12 +39,19 @@ const FLAVOUR_OPTIONS = [
 // Desktop: a box of option buttons. Phones and tablets (920px and below):
 // the same options in a drop-down list box, which CSS swaps in.
 function ListBox({ id, title, options, value, onChange, countFor }) {
+  const current = options.find(([key]) => key === value) || options[0];
   return (
     <div className="list-box">
       <h2 className="list-box-title">
         <label htmlFor={id}>{title}</label>
       </h2>
       <div className="list-box-select-wrap">
+        {/* What the visitor sees: the chosen option, free to wrap onto two lines.
+            The real <select> lies invisibly on top, so a tap opens the phone's own list. */}
+        <span className="list-box-current" aria-hidden="true">
+          <span className="list-box-current-label">{current[1]}</span>
+          <span className="list-box-count">{countFor(current[0])}</span>
+        </span>
         <select
           id={id}
           className="list-box-select"
