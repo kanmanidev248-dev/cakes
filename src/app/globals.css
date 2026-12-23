@@ -2705,3 +2705,12 @@ html.scroll-locked body { overflow: hidden; }
   .qty-stepper button { width: 32px; }
   .pm-actions .btn { font-size: 0.8rem; padding-inline: 0.55rem; }
 }
+
+/* iPhone Safari lets a finger pan the page sideways towards anything placed
+   off-screen (here the closed cart drawer, waiting past the right edge),
+   which shifts the page and any pop-up a few pixels left. Clip it at the root.
+   "clip" (unlike "hidden") keeps the sticky header working. */
+@supports (overflow-x: clip) {
+  html,
+  body { overflow-x: clip; }
+}
