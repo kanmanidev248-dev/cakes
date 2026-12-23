@@ -2637,3 +2637,71 @@ footer[id] {
 @media (min-width: 360px) and (max-width: 374px) {
   .flip-card { aspect-ratio: 2 / 3; }
 }
+
+/* ---------- Pop-ups: the page behind stays still while one is open ---------- */
+html.scroll-locked,
+html.scroll-locked body { overflow: hidden; }
+.backdrop .modal-card { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+
+/* ---------- Phones: product pop-up as a bottom sheet that scrolls ---------- */
+@media (max-width: 640px) {
+  .backdrop {
+    align-items: flex-end;
+    padding: 0;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+  }
+  .backdrop .modal-card {
+    width: 100%;
+    max-height: 92vh;   /* older browsers */
+    max-height: 100%;   /* fills the space the backdrop leaves, which is the visible screen */
+    border-radius: 24px 24px 0 0;
+    transform: translateY(24px);
+    transition: transform 280ms var(--ease);
+  }
+  .backdrop.open .modal-card { transform: none; }
+
+  /* Close button stays on screen while the sheet scrolls */
+  .backdrop .modal-card > .modal-close {
+    position: sticky;
+    top: 0.75rem;
+    display: grid;
+    margin: 0.75rem 0.75rem -50px auto;
+    box-shadow: 0 6px 16px -8px rgba(61, 22, 36, 0.5);
+  }
+
+  .pm-content { padding: 1.1rem 1rem 0; gap: 0.75rem; }
+  .pm-content h3 { font-size: 1.45rem !important; }
+  .pm-price { font-size: 1.45rem; }
+
+  /* Quantity + Add to cart: pinned to the bottom of the sheet, one row */
+  .pm-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    flex-wrap: nowrap;
+    gap: 0.6rem;
+    margin: 0.25rem -1rem 0;
+    padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom, 0px));
+    background: #fff;
+    border-top: 1px solid rgba(207, 47, 101, 0.12);
+    box-shadow: 0 -10px 22px -18px rgba(61, 22, 36, 0.45);
+  }
+  .pm-actions .qty-stepper { margin-inline: 0; flex-shrink: 0; }
+  .pm-actions .btn {
+    flex: 1 1 auto !important;
+    min-width: 0;
+    min-height: 46px;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.86rem;
+    white-space: nowrap;
+  }
+
+  /* Account pop-up uses the same sheet; keep its inner padding */
+  .backdrop .modal-card.narrow { padding: 0 1.25rem calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
+  .backdrop .modal-card.narrow > .modal-close { margin-right: -0.5rem; margin-bottom: 0; }
+}
+
+@media (max-width: 359px) {
+  .qty-stepper button { width: 32px; }
+  .pm-actions .btn { font-size: 0.8rem; padding-inline: 0.55rem; }
+}

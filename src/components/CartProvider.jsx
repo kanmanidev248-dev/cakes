@@ -114,6 +114,14 @@ export default function CartProvider({ children }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // While a pop-up or the cart is open, hold the page behind it still, so a
+  // swipe on a phone scrolls the pop-up and not the page underneath.
+  const overlayOpen = Boolean(modalProduct) || accountOpen || cartOpen;
+  useEffect(() => {
+    document.documentElement.classList.toggle("scroll-locked", overlayOpen);
+    return () => document.documentElement.classList.remove("scroll-locked");
+  }, [overlayOpen]);
+
   useEffect(() => {
     setSearchOpen(false);
   }, [pathname]);
