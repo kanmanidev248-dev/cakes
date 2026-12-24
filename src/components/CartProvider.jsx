@@ -91,22 +91,90 @@ export default function CartProvider({ children }) {
   const [accountOpen, setAccountOpen] = useState(false);
   const [toast, setToast] = useState("");
 
+  // Signed-in customer (null when logged out); cartReady once the saved cart is loaded
+  const [user, setUser] = useState(null);
+  const [cartReady, setCartReady] = useState(false);
+  const [login, setLogin] = useState({ email: "", password: "", remember: true });
+  const [loginError, setLoginError] = useState("");
+  const [loginBusy, setLoginBusy] = useState(false);
+
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("cfc_cart_v1");
-      if (saved) setCart(JSON.parse(saved));
+      const saved = JSON.parse(localStorage.getItem("cfc_cart_v1") || "[]");
+      // Re-price saved lines from the current menu, and drop any cake or
+      // option that no longer exists, so checkout shows what will be charged.
+      const fresh = (Array.isArray(saved) ? saved : []).flatMap((line) => {
+        const product = PRODUCTS.find((p) => p.id === line?.id);
+        if (!product) return [];
+        const opts = getVariantOptions(product);
+        if (!opts.weights.includes(line.weight) || !opts.seconds.includes(line.second)) return [];
+        return [{ ...line, name: product.name, image: product.image, price: getVariantPrice(product, line.weight, line.second) }];
+      });
+      setCart(fresh);
     } catch {
       // ignore
     }
+    setCartReady(true);
   }, []);
 
+  const refreshUser = async () => {
+    try {
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      const data = await res.json();
+      setUser(data.user || null);
+      return data.user || null;
+    } catch {
+      return null;
+    }
+  };
+
   useEffect(() => {
+    refreshUser();
+  }, []);
+
+  const logout = async () => {
+    await fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    setUser(null);
+    showToast("You have been logged out.");
+    router.push("/");
+  };
+
+  const submitLogin = async (e) => {
+    e.preventDefault();
+    setLoginBusy(true);
+    setLoginError("");
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(login),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setLoginError(data.error || "Could not log in.");
+        return;
+      }
+      setUser(data.user);
+      setLogin({ email: "", password: "", remember: true });
+      setAccountOpen(false);
+      showToast(`Welcome back, ${data.user.name || data.user.email}!`);
+    } catch {
+      setLoginError("Could not reach the server. Please try again.");
+    } finally {
+      setLoginBusy(false);
+    }
+  };
+
+  // Save the cart, but only after the saved one has been read back in;
+  // otherwise the empty starting cart would overwrite it on page load.
+  useEffect(() => {
+    if (!cartReady) return;
     try {
       localStorage.setItem("cfc_cart_v1", JSON.stringify(cart));
     } catch {
       // ignore
     }
-  }, [cart]);
+  }, [cart, cartReady]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -228,22 +296,6 @@ export default function CartProvider({ children }) {
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
   const cartSubtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
 
-  const requestOrder = () => {
-    if (!cart.length) return;
-    const lines = cart.map(
-      (i) =>
-        `- ${i.name} (${i.weight}, ${i.second}) x${i.qty} = ₹${i.price * i.qty}${
-          i.message ? ` [Message: ${i.message}]` : ""
-        }`
-    );
-    const subject = encodeURIComponent(`Cake Order Request - ${fulfillmentBranch}`);
-    const body = encodeURIComponent(
-      `Hello Call For Cake,\n\nI would like to order:\n${lines.join("\n")}\n\nBranch: ${fulfillmentBranch}\nEstimated Subtotal: ₹${cartSubtotal}\n\nAddress & Phone:\n`
-    );
-    window.location.href = `mailto:${BRAND.email}?subject=${subject}&body=${body}`;
-    showToast("Opening email draft to orders@callforcake.com");
-  };
-
   const modalOpts = modalProduct ? getVariantOptions(modalProduct) : null;
   const modalTotal = modalProduct
     ? getVariantPrice(modalProduct, modalWeight, modalSecond) * modalQty
@@ -254,9 +306,19 @@ export default function CartProvider({ children }) {
       value={{
         cart,
         cartCount,
+        cartSubtotal,
+        cartReady,
+        clearCart: () => setCart([]),
+        fulfillmentBranch,
+        setFulfillmentBranch,
         openCustomize,
         openCart: () => setCartOpen(true),
+        openLogin: () => setAccountOpen(true),
         showToast,
+        user,
+        setUser,
+        refreshUser,
+        logout,
       }}
     >
       {/* Top Announcement Bar (Notice Left + Social Media Icons Right) */}
@@ -347,8 +409,9 @@ export default function CartProvider({ children }) {
               <button
                 type="button"
                 className="icon-btn"
-                onClick={() => setAccountOpen(true)}
-                aria-label="My Account"
+                onClick={() => (user ? router.push("/my-account") : setAccountOpen(true))}
+                aria-label={user ? "My account" : "Log in"}
+                title={user ? `My account (${user.name || user.email})` : "Log in"}
               >
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
@@ -642,20 +705,46 @@ export default function CartProvider({ children }) {
           <span className="eyebrow">Member Access</span>
           <h3 style={{ fontSize: "1.9rem", marginBottom: "0.45rem" }}>Call For Cake Account</h3>
           <p style={{ fontSize: "0.88rem", color: "var(--cocoa-soft)", marginBottom: "1.2rem" }}>
-            Sign in to view past orders, or send an instant cake bag request.
+            Log in to view your orders and check out faster.
           </p>
-          <form
-            style={{ display: "grid", gap: "0.8rem" }}
-            onSubmit={(e) => {
-              e.preventDefault();
-              setAccountOpen(false);
-              showToast("Use callforcake.com/my-account for live orders.");
-            }}
-          >
-            <input type="email" className="pm-input" placeholder="Email address" required />
-            <input type="password" className="pm-input" placeholder="Password" required />
-            <button type="submit" className="btn btn-berry" style={{ width: "100%" }}>Continue</button>
+          <form style={{ display: "grid", gap: "0.8rem" }} onSubmit={submitLogin}>
+            <input
+              type="email"
+              className="pm-input"
+              placeholder="Email address"
+              autoComplete="email"
+              aria-label="Email address"
+              required
+              value={login.email}
+              onChange={(e) => setLogin((l) => ({ ...l, email: e.target.value }))}
+            />
+            <input
+              type="password"
+              className="pm-input"
+              placeholder="Password"
+              autoComplete="current-password"
+              aria-label="Password"
+              required
+              value={login.password}
+              onChange={(e) => setLogin((l) => ({ ...l, password: e.target.value }))}
+            />
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={login.remember}
+                onChange={(e) => setLogin((l) => ({ ...l, remember: e.target.checked }))}
+              />
+              Remember me
+            </label>
+            {loginError && <p className="form-error" role="alert">{loginError}</p>}
+            <button type="submit" className="btn btn-berry" style={{ width: "100%" }} disabled={loginBusy}>
+              {loginBusy ? "Logging in…" : "Log in"}
+            </button>
           </form>
+          <div className="account-links">
+            <Link href="/my-account/lost-password" onClick={() => setAccountOpen(false)}>Lost your password?</Link>
+            <Link href="/my-account?register=1" onClick={() => setAccountOpen(false)}>Create an account</Link>
+          </div>
         </div>
       </div>
 
@@ -766,9 +855,9 @@ export default function CartProvider({ children }) {
               <span>Estimated Subtotal</span>
               <strong>{formatINR(cartSubtotal)}</strong>
             </div>
-            <button type="button" className="btn btn-berry" style={{ width: "100%" }} onClick={requestOrder}>
-              Request Order via Email
-            </button>
+            <Link href="/checkout" className="btn btn-berry" style={{ width: "100%" }} onClick={() => setCartOpen(false)}>
+              Proceed to checkout
+            </Link>
           </div>
         )}
       </aside>

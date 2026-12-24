@@ -1,0 +1,138 @@
+// Turns a cart sent by the browser into a priced order. Every price is looked
+// up again here from the menu (src/lib/data.js); prices sent by the browser
+// are ignored, so nobody can change what they pay.
+
+import crypto from "node:crypto";
+import { BRANCHES, BRAND, PRODUCTS, getVariantOptions, getVariantPrice } from "../data";
+import { HttpError, cleanEmail, isEmail } from "./auth";
+import { sendMail, shopNotifyEmail } from "./mail";
+
+const MAX_LINES = 30;
+const MAX_QTY = 20;
+
+export const ORDER_STATUSES = ["pending-payment", "processing", "completed", "cancelled"];
+export const STATUS_LABELS = {
+  "pending-payment": "Pending payment",
+  processing: "Processing",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+export const PAYMENT_LABELS = { cod: "Cash on delivery", razorpay: "Razorpay (cards, UPI, netbanking, wallets)" };
+
+const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+export function priceCart(cartItems) {
+  if (!Array.isArray(cartItems) || cartItems.length === 0) throw new HttpError(400, "Your cart is empty.");
+  if (cartItems.length > MAX_LINES) throw new HttpError(400, "Too many items in the cart.");
+
+  const items = cartItems.map((line) => {
+    const product = PRODUCTS.find((p) => p.id === line?.id);
+    if (!product) throw new HttpError(400, "A cake in your cart is no longer available. Please remove it.");
+    const opts = getVariantOptions(product);
+    if (!opts.weights.includes(line.weight) || !opts.seconds.includes(line.second)) {
+      throw new HttpError(400, `Please choose the options for ${product.name} again.`);
+    }
+    const qty = Number(line.qty);
+    if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) {
+      throw new HttpError(400, `Quantity for ${product.name} must be between 1 and ${MAX_QTY}.`);
+    }
+    const unitPrice = getVariantPrice(product, line.weight, line.second);
+    return {
+      productId: product.id,
+      name: product.name,
+      image: product.image,
+      weight: line.weight,
+      second: line.second,
+      message: str(line.message, 40),
+      qty,
+      unitPrice,
+      lineTotal: unitPrice * qty,
+    };
+  });
+
+  const subtotal = items.reduce((s, i) => s + i.lineTotal, 0);
+  return { items, subtotal, total: subtotal }; // delivery is free, as on the old site
+}
+
+export function validateCustomer(input) {
+  const c = {
+    firstName: str(input?.firstName, 60),
+    lastName: str(input?.lastName, 60),
+    phone: str(input?.phone, 20).replace(/[\s-]/g, ""),
+    email: cleanEmail(input?.email),
+    address: str(input?.address, 300),
+    city: str(input?.city, 60) || BRAND.city,
+    pincode: str(input?.pincode, 6),
+  };
+  const errors = {};
+  if (!c.firstName) errors.firstName = "First name is required.";
+  if (!c.lastName) errors.lastName = "Last name is required.";
+  if (!/^(\+?91|0)?[6-9]\d{9}$/.test(c.phone)) errors.phone = "Enter a valid 10-digit mobile number.";
+  if (!isEmail(c.email)) errors.email = "Enter a valid email address.";
+  if (!c.address) errors.address = "Street address is required.";
+  if (!/^\d{6}$/.test(c.pincode)) errors.pincode = "Enter a 6-digit PIN code.";
+  else if (!c.pincode.startsWith("641")) errors.pincode = "Sorry, we currently deliver only in Coimbatore (PIN codes starting 641).";
+  return { customer: c, errors };
+}
+
+export function validBranch(name) {
+  return BRANCHES.some((b) => b.name === name) ? name : null;
+}
+
+export function newOrderKey() {
+  return crypto.randomBytes(18).toString("base64url");
+}
+
+export function orderKeyMatches(order, key) {
+  if (!order || typeof key !== "string") return false;
+  const a = Buffer.from(order.key);
+  const b = Buffer.from(key);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+const inr = (n) => `Rs. ${Number(n).toLocaleString("en-IN")}`;
+
+function orderText(order) {
+  const c = order.customer;
+  const lines = order.items.map(
+    (i) =>
+      `- ${i.name} (${i.weight}, ${i.second}) x ${i.qty} = ${inr(i.lineTotal)}${i.message ? `\n    Message on cake: "${i.message}"` : ""}`
+  );
+  return [
+    `Order #${order.number}  (${new Date(order.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })})`,
+    "",
+    ...lines,
+    "",
+    `Total: ${inr(order.total)}`,
+    `Payment: ${PAYMENT_LABELS[order.paymentMethod] || order.paymentMethod}${order.paymentStatus === "paid" ? " (paid)" : ""}`,
+    order.branch ? `Preferred outlet: ${order.branch}` : null,
+    "",
+    "Deliver to:",
+    `${c.firstName} ${c.lastName}`,
+    c.address,
+    `${c.city} - ${c.pincode}`,
+    `Phone: ${c.phone}`,
+    `Email: ${c.email}`,
+    order.notes ? `\nOrder notes: ${order.notes}` : null,
+  ]
+    .filter((l) => l !== null)
+    .join("\n");
+}
+
+// Confirmation to the customer + new-order alert to the shop
+export async function sendOrderEmails(order, orderUrl) {
+  const body = orderText(order);
+  await Promise.all([
+    sendMail({
+      to: order.customer.email,
+      subject: `Your Call For Cake order #${order.number}`,
+      text: `Hello ${order.customer.firstName},\n\nThank you for your order! We have received it and will call you if we need anything.\n\n${body}\n\nView your order: ${orderUrl}\n\nQuestions? Call ${BRAND.phones.map((p) => p.display).join(" / ")} or email ${BRAND.email}.\n\n${BRAND.name} – ${BRAND.tagline}`,
+    }),
+    sendMail({
+      to: shopNotifyEmail(),
+      replyTo: order.customer.email,
+      subject: `New order #${order.number} – ${inr(order.total)} (${order.paymentMethod === "cod" ? "Cash on delivery" : "Paid online"})`,
+      text: body,
+    }),
+  ]);
+}

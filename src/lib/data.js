@@ -1311,3 +1311,10 @@ export function getVariantPrice(product, weight, second) {
   }
   return max;
 }
+
+// Shop sorting, copied from the old callforcake.com (WooCommerce) store:
+// "Latest" = newest product first; "Popularity" = the old store's sales ranking.
+export const SORT_RANKS = {
+  latest: "tea-cake plum-cake raspberry-whiteforest choco-orange kitkat-cake oreo-cake vancho rosemilk ultimate-ko watermelon marvellous-mango choco-vanilla rainbow choco-berry litchi italian-gateaux blueberry-mango vanilla-supreme nepolitan-cake pistah gulkand jungle-gateaux honey-alomnd rasamalai choco-butterscotch melbourne-chocolate berry-berry rosepetal blueberry-whiteforest blueberry pineapple-whiteforest mango-white-forest blackcurrant-white-forest strawberry-whiteforest pineapple butterscotch strawberry black-currant caramel-gateaux red-velvet crunchy-chocolate creamy-truffle white-forest black-forest".split(" "),
+  popularity: "creamy-truffle crunchy-chocolate butterscotch rasamalai black-forest rosemilk mango-white-forest caramel-gateaux red-velvet raspberry-whiteforest nepolitan-cake honey-alomnd white-forest choco-orange kitkat-cake pistah choco-butterscotch blueberry-whiteforest oreo-cake vancho italian-gateaux vanilla-supreme gulkand blackcurrant-white-forest pineapple black-currant plum-cake choco-vanilla melbourne-chocolate rosepetal blueberry pineapple-whiteforest strawberry-whiteforest tea-cake ultimate-ko watermelon marvellous-mango rainbow choco-berry litchi blueberry-mango jungle-gateaux berry-berry strawberry".split(" "),
+};

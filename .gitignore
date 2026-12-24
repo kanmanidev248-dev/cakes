@@ -20,3 +20,6 @@ Thumbs.db
 .idea/
 *.tsbuildinfo
 next-env.d.ts
+
+# local order/account data used when no DATABASE_URL is set (development only)
+.data/

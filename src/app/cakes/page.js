@@ -1,11 +1,28 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import PinkGlazeDrip from "../../components/PinkGlazeDrip";
 import { formatINR, useCart } from "../../components/CartProvider";
-import { PRODUCTS, getVariantOptions, getVariantPrice } from "../../lib/data";
+import { PRODUCTS, SORT_RANKS, getVariantOptions, getVariantPrice } from "../../lib/data";
 import { useSingleFlip } from "../../components/useSingleFlip";
+
+// Same sort options as the old shop, in the same order
+const SORT_OPTIONS = [
+  ["popularity", "Sort by popularity"],
+  ["latest", "Sort by latest"],
+  ["price-asc", "Sort by price: low to high"],
+  ["price-desc", "Sort by price: high to low"],
+];
+const rankOf = (list) => {
+  const m = new Map(list.map((id, i) => [id, i]));
+  return (p) => m.get(p.id) ?? list.length;
+};
+const popularityRank = rankOf(SORT_RANKS.popularity);
+const latestRank = rankOf(SORT_RANKS.latest);
+
+// Infinite scroll: cards shown at first, and added each time the end is reached
+const PAGE_SIZE = 12;
 
 function getPriceRows(product) {
   const opts = getVariantOptions(product);
@@ -97,7 +114,9 @@ function CakesCatalogInner() {
   const { openCustomize } = useCart();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [activeFlavor, setActiveFlavor] = useState(initialFlavor);
-  const [sortBy, setSortBy] = useState("featured");
+  const [sortBy, setSortBy] = useState("popularity");
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const sentinelRef = useRef(null);
   const { isFlipped, toggleFlip } = useSingleFlip();
 
   // A new header search looks across every cake, not just the current filter
@@ -124,13 +143,37 @@ function CakesCatalogInner() {
       );
     }
 
-    if (sortBy === "price-asc") list.sort((a, b) => a.minPrice - b.minPrice);
-    else if (sortBy === "price-desc") list.sort((a, b) => b.minPrice - a.minPrice);
-    else if (sortBy === "name-asc") list.sort((a, b) => a.name.localeCompare(b.name));
-    else list.sort((a, b) => Number(b.featured) - Number(a.featured) || Number(b.isBestSeller) - Number(a.isBestSeller));
+    if (sortBy === "price-asc") list.sort((a, b) => a.minPrice - b.minPrice || popularityRank(a) - popularityRank(b));
+    else if (sortBy === "price-desc") list.sort((a, b) => b.minPrice - a.minPrice || popularityRank(a) - popularityRank(b));
+    else if (sortBy === "latest") list.sort((a, b) => latestRank(a) - latestRank(b));
+    else list.sort((a, b) => popularityRank(a) - popularityRank(b));
 
     return list;
   }, [activeTab, activeFlavor, searchQuery, sortBy]);
+
+  // Start again from the first 12 whenever the filter, search or sort changes
+  useEffect(() => {
+    setVisible(PAGE_SIZE);
+  }, [activeTab, activeFlavor, searchQuery, sortBy]);
+
+  const shownProducts = filteredProducts.slice(0, visible);
+  const hasMore = visible < filteredProducts.length;
+
+  // Load the next 12 cards shortly before the visitor reaches the end of the list
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || !hasMore) return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible((v) => Math.min(v + PAGE_SIZE, filteredProducts.length));
+        }
+      },
+      { rootMargin: "600px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasMore, filteredProducts.length, visible]);
 
   const hasFilter = activeTab !== "all" || activeFlavor !== "all" || searchQuery.trim() !== "";
 
@@ -139,7 +182,7 @@ function CakesCatalogInner() {
   const resetFilters = () => {
     setActiveTab("all");
     setActiveFlavor("all");
-    setSortBy("featured");
+    setSortBy("popularity");
     if (searchQuery) clearSearch();
   };
 
@@ -185,8 +228,10 @@ function CakesCatalogInner() {
 
             <div className="catalog-main">
           <div className="counter-meta">
-            <span>
-              Showing {filteredProducts.length} of {PRODUCTS.length} cakes
+            <span aria-live="polite">
+              {filteredProducts.length === 0
+                ? "No cakes found"
+                : `Showing 1–${shownProducts.length} of ${filteredProducts.length} results`}
             </span>
             <div className="counter-actions">
               {hasFilter && (
@@ -200,10 +245,9 @@ function CakesCatalogInner() {
                 onChange={(e) => setSortBy(e.target.value)}
                 aria-label="Sort cakes"
               >
-                <option value="featured">Sort: Popularity</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="name-asc">Name: A to Z</option>
+                {SORT_OPTIONS.map(([key, label]) => (
+                  <option key={key} value={key}>{label}</option>
+                ))}
               </select>
             </div>
           </div>
@@ -226,7 +270,7 @@ function CakesCatalogInner() {
             </div>
           ) : (
             <div className="flip-grid">
-              {filteredProducts.map((p) => (
+              {shownProducts.map((p) => (
                 <div
                   key={p.id}
                   data-flip-id={p.id}
@@ -270,6 +314,18 @@ function CakesCatalogInner() {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+
+          {hasMore && (
+            <div ref={sentinelRef} className="load-more-row">
+              <button
+                type="button"
+                className="btn btn-soft btn-sm"
+                onClick={() => setVisible((v) => Math.min(v + PAGE_SIZE, filteredProducts.length))}
+              >
+                Load more cakes
+              </button>
             </div>
           )}
             </div>

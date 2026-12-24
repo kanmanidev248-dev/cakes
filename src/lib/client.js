@@ -1,0 +1,57 @@
+// Small helpers shared by the shop's browser-side pages.
+
+// POST JSON to one of the site's API routes. Always resolves to
+// { ok, status, data }; data.error holds a message to show the visitor.
+export async function postJson(url, body) {
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body ?? {}),
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data };
+  } catch {
+    return { ok: false, status: 0, data: { error: "Could not reach the server. Please check your connection and try again." } };
+  }
+}
+
+export async function getJson(url) {
+  try {
+    const res = await fetch(url, { cache: "no-store" });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data };
+  } catch {
+    return { ok: false, status: 0, data: { error: "Could not reach the server." } };
+  }
+}
+
+export const ORDER_STATUS_LABELS = {
+  "pending-payment": "Pending payment",
+  processing: "Processing",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
+export const formatDate = (iso) =>
+  new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+
+// Load Razorpay's checkout script once, when it is first needed
+let razorpayScript = null;
+export function loadRazorpay() {
+  if (typeof window !== "undefined" && window.Razorpay) return Promise.resolve(true);
+  if (!razorpayScript) {
+    razorpayScript = new Promise((resolve) => {
+      const s = document.createElement("script");
+      s.src = "https://checkout.razorpay.com/v1/checkout.js";
+      s.async = true;
+      s.onload = () => resolve(true);
+      s.onerror = () => {
+        razorpayScript = null;
+        resolve(false);
+      };
+      document.body.appendChild(s);
+    });
+  }
+  return razorpayScript;
+}
