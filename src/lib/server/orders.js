@@ -17,7 +17,7 @@ export const STATUS_LABELS = {
   completed: "Completed",
   cancelled: "Cancelled",
 };
-export const PAYMENT_LABELS = { cod: "Cash on delivery", razorpay: "Razorpay (cards, UPI, netbanking, wallets)" };
+export const PAYMENT_LABELS = { cod: "Cash on delivery", razorpay: "Pay by Razorpay" };
 
 const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
@@ -103,6 +103,8 @@ function orderText(order) {
     "",
     ...lines,
     "",
+    order.discount ? `Subtotal: ${inr(order.subtotal)}` : null,
+    order.discount ? `Discount (coupon ${order.couponCode}): -${inr(order.discount)}` : null,
     `Total: ${inr(order.total)}`,
     `Payment: ${PAYMENT_LABELS[order.paymentMethod] || order.paymentMethod}${order.paymentStatus === "paid" ? " (paid)" : ""}`,
     order.branch ? `Preferred outlet: ${order.branch}` : null,

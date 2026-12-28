@@ -3014,3 +3014,53 @@ textarea.pm-input { resize: vertical; min-height: 90px; font: inherit; }
 /* The confirmation line holds a long email address that cannot wrap, so a
    justified line would open wide gaps: centre it instead. */
 main p.order-thanks { text-align: center; overflow-wrap: anywhere; }
+
+/* ---------- Checkout: "Add a coupon" and discount ---------- */
+.coupon-panel { border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); padding: 0.2rem 0; }
+.coupon-toggle {
+  width: 100%; display: flex; justify-content: space-between; align-items: center;
+  padding: 0.6rem 0; font-size: 0.9rem; font-weight: 600; color: var(--cocoa);
+}
+.coupon-toggle:hover { color: var(--berry); }
+.coupon-toggle:disabled { opacity: 0.6; cursor: not-allowed; }
+.coupon-chevron { transition: transform 0.2s ease; color: var(--cocoa-muted); }
+.coupon-toggle[aria-expanded="true"] .coupon-chevron { transform: rotate(180deg); }
+.coupon-form { display: flex; gap: 0.5rem; padding: 0 0 0.75rem; }
+.coupon-form .pm-input { flex: 1; min-width: 0; text-transform: uppercase; }
+.coupon-form .pm-input::placeholder { text-transform: none; }
+.coupon-apply { flex-shrink: 0; padding-inline: 1.2rem; }
+.coupon-apply:disabled { opacity: 0.55; cursor: not-allowed; }
+.coupon-msg { margin: 0; font-size: 0.8rem; }
+.coupon-ok { color: #2f7a4b; font-weight: 600; }
+.discount-row > span:first-child { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
+.discount-row > span:last-child { color: #2f7a4b; font-weight: 700; }
+.coupon-chip {
+  display: inline-flex; align-items: center; gap: 0.2rem;
+  padding: 0.12rem 0.3rem 0.12rem 0.6rem; border-radius: 999px;
+  background: var(--bg-blush); color: var(--berry);
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.coupon-chip:not(:has(button)) { padding-right: 0.6rem; }
+.coupon-chip button {
+  width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 0.9rem; line-height: 1; color: var(--berry);
+}
+.coupon-chip button:hover { background: rgba(207, 47, 101, 0.14); }
+.pay-option.unavailable { opacity: 0.6; cursor: not-allowed; }
+
+/* ---------- Admin: tabs and coupons ---------- */
+.admin-tabs { display: inline-flex; flex-direction: row; gap: 0.25rem; margin-bottom: 1.2rem; }
+.admin-tabs .account-nav-item { padding: 0.55rem 1.2rem; }
+.admin-coupons { display: grid; gap: 1.2rem; }
+.coupon-admin-form { display: grid; gap: 1rem; }
+.coupon-admin-form .btn { justify-self: start; min-width: 160px; }
+.coupon-admin-form .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.coupon-code { text-transform: uppercase; letter-spacing: 0.04em; }
+.coupon-state { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: #f1ecee; color: var(--cocoa-muted); }
+.coupon-state.is-active { background: #e6f4ea; color: #2f7a4b; }
+.coupon-actions { white-space: nowrap; }
+.coupon-actions .link-btn { margin-left: 0.6rem; }
+@media (max-width: 920px) {
+  .coupon-admin-form .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .coupon-admin-form .btn { justify-self: stretch; }
+}

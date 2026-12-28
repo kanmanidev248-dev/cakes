@@ -68,6 +68,12 @@ export default async function OrderReceivedPage({ params, searchParams }) {
               ))}
             </ul>
             <div className="summary-row"><span>Subtotal</span><span>{inr(order.subtotal)}</span></div>
+            {order.discount > 0 && (
+              <div className="summary-row discount-row">
+                <span>Discount <span className="coupon-chip">{order.couponCode}</span></span>
+                <span>-{inr(order.discount)}</span>
+              </div>
+            )}
             <div className="summary-row"><span>Delivery</span><span>Free</span></div>
             <div className="summary-row total"><span>Total</span><strong>{inr(order.total)}</strong></div>
             {order.notes && <p className="order-note"><strong>Note:</strong> {order.notes}</p>}

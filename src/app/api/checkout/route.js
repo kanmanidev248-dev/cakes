@@ -1,8 +1,10 @@
 import { json, route } from "../../../lib/server/api";
 import { HttpError, getSessionUser, rateLimited, readJson } from "../../../lib/server/auth";
+import { checkCoupon, cleanCode } from "../../../lib/server/coupons";
 import { siteUrl } from "../../../lib/server/mail";
 import {
   newOrderKey,
+  orderKeyMatches,
   priceCart,
   sendOrderEmails,
   validBranch,
@@ -31,28 +33,68 @@ export const POST = route(async (request) => {
   if (method !== "cod" && method !== "razorpay") throw new HttpError(400, "Please choose a payment method.");
   if (method === "razorpay" && !razorpayEnabled()) throw new HttpError(400, "Online payment is not available right now.");
 
-  const { items, subtotal, total } = priceCart(body.items);
+  const { items, subtotal } = priceCart(body.items);
   const user = await getSessionUser();
 
-  let order = await store.createOrder({
-    key: newOrderKey(),
-    userId: user?.id ?? null,
-    status: method === "cod" ? "processing" : "pending-payment",
-    paymentMethod: method,
-    paymentStatus: method === "cod" ? "cod" : "pending",
-    customer,
-    items,
-    subtotal,
-    total,
-    branch: validBranch(body.branch),
-    notes: typeof body.notes === "string" ? body.notes.trim().slice(0, 500) : null,
-  });
+  // A Razorpay order the customer left unpaid to change their details is
+  // cancelled, which also gives back its coupon use.
+  const prev = body.replaceOrder;
+  if (prev && Number.isInteger(prev.id)) {
+    const old = await store.getOrder(prev.id);
+    if (old && orderKeyMatches(old, prev.key) && old.status === "pending-payment" && old.paymentStatus !== "paid") {
+      await store.updateOrder(old.id, { status: "cancelled" });
+      if (old.couponCode) await store.releaseCoupon(old.couponCode);
+    }
+  }
+
+  // Coupon: checked again here and one use counted, so the browser's figure
+  // is never trusted.
+  const code = cleanCode(body.couponCode);
+  let discount = 0;
+  if (code) {
+    try {
+      discount = checkCoupon(await store.findCouponByCode(code), code, subtotal);
+    } catch (err) {
+      if (err instanceof HttpError) return json({ error: err.message, fields: { couponCode: err.message } }, 400);
+      throw err;
+    }
+    if (method === "razorpay" && subtotal - discount < 1) {
+      throw new HttpError(400, "Nothing is left to pay online for this order. Please choose Cash on delivery.");
+    }
+    if (!(await store.claimCoupon(code))) {
+      const msg = `Usage limit for coupon "${code}" has been reached.`;
+      return json({ error: msg, fields: { couponCode: msg } }, 400);
+    }
+  }
+  const total = subtotal - discount;
+
+  let order;
+  try {
+    order = await store.createOrder({
+      key: newOrderKey(),
+      userId: user?.id ?? null,
+      status: method === "cod" ? "processing" : "pending-payment",
+      paymentMethod: method,
+      paymentStatus: method === "cod" ? "cod" : "pending",
+      customer,
+      items,
+      subtotal,
+      total,
+      branch: validBranch(body.branch),
+      notes: typeof body.notes === "string" ? body.notes.trim().slice(0, 500) : null,
+      couponCode: code || null,
+      discount,
+    });
+  } catch (err) {
+    if (code) await store.releaseCoupon(code);
+    throw err;
+  }
 
   const orderUrl = `${siteUrl(request)}/checkout/order-received/${order.id}?key=${order.key}`;
 
   if (method === "cod") {
     await sendOrderEmails(order, orderUrl);
-    return json({ orderId: order.id, key: order.key, number: order.number });
+    return json({ orderId: order.id, key: order.key, number: order.number, total });
   }
 
   try {
@@ -66,6 +108,7 @@ export const POST = route(async (request) => {
       orderId: order.id,
       key: order.key,
       number: order.number,
+      total,
       razorpay: {
         keyId: razorpayKeyId(),
         orderId: rp.id,
@@ -79,6 +122,7 @@ export const POST = route(async (request) => {
   } catch (err) {
     console.error("[checkout] razorpay", err);
     await store.updateOrder(order.id, { status: "cancelled", paymentStatus: "failed" });
+    if (code) await store.releaseCoupon(code);
     throw new HttpError(502, "Online payment could not be started. Please try again or choose Cash on delivery.");
   }
 });

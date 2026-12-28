@@ -14,5 +14,10 @@ export const POST = route(async (request, { params }) => {
   const order = await store.getOrder(Number(id));
   if (!order) throw new HttpError(404, "Order not found.");
   const { key, ...updated } = await store.updateOrder(order.id, { status: body.status });
+  // As in WooCommerce, a cancelled order gives its coupon use back
+  if (order.couponCode && order.status !== body.status) {
+    if (body.status === "cancelled") await store.releaseCoupon(order.couponCode);
+    else if (order.status === "cancelled") await store.claimCoupon(order.couponCode, { ignoreLimit: true });
+  }
   return json({ order: updated });
 });

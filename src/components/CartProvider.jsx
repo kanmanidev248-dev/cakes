@@ -758,7 +758,7 @@ export default function CartProvider({ children }) {
               Coimbatore delivery &amp; pickup
             </span>
           </div>
-          <button type="button" className="modal-close" style={{ position: "static" }} onClick={() => setCartOpen(false)}>×</button>
+          <button type="button" className="modal-close" style={{ position: "static" }} aria-label="Close cart" onClick={() => setCartOpen(false)}>×</button>
         </div>
 
         <div className="drawer-body">
@@ -784,6 +784,7 @@ export default function CartProvider({ children }) {
                     <div className="mini-qty">
                       <button
                         type="button"
+                        aria-label={`Decrease quantity of ${item.name}`}
                         onClick={() =>
                           setCart((prev) =>
                             prev.map((it, i) => (i === idx ? { ...it, qty: it.qty - 1 } : it)).filter((it) => it.qty > 0)
@@ -795,6 +796,7 @@ export default function CartProvider({ children }) {
                       <span>{item.qty}</span>
                       <button
                         type="button"
+                        aria-label={`Increase quantity of ${item.name}`}
                         onClick={() =>
                           setCart((prev) =>
                             prev.map((it, i) => (i === idx ? { ...it, qty: it.qty + 1 } : it))
