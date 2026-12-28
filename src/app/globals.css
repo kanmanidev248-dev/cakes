@@ -1238,6 +1238,8 @@ footer[id] {
   flex-wrap: wrap;
   gap: 0.65rem;
 }
+.store-desk-actions .desk-icon,
+.store-desk-actions .desk-label-short { display: none; }
 
 .stores-simple-grid {
   display: grid;
@@ -1783,9 +1785,12 @@ footer[id] {
   .pm-actions .qty-stepper { margin-inline: auto; }
 
   .store-desk-bar { padding: 1.25rem; }
-  .store-desk-actions,
-  .store-desk-actions .btn { width: 100%; }
-  .store-desk-actions .btn { white-space: normal; }
+  /* Call and email side by side, with short labels so both fit */
+  .store-desk-actions { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .store-desk-actions .btn { width: 100%; padding-inline: 0.75rem; gap: 0.4rem; }
+  .store-desk-actions .desk-icon { display: inline-block; flex-shrink: 0; }
+  .store-desk-actions .desk-label-full { display: none; }
+  .store-desk-actions .desk-label-short { display: inline; }
 
   .toast { bottom: 1rem; }
 }
