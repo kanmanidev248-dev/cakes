@@ -3069,3 +3069,26 @@ main p.order-thanks { text-align: center; overflow-wrap: anywhere; }
   .coupon-admin-form .form-grid { grid-template-columns: minmax(0, 1fr); }
   .coupon-admin-form .btn { justify-self: stretch; }
 }
+
+/* Shop: "Reset ×" as a pill button, the same height as the sort box */
+.reset-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+  height: 38px; padding: 0 1rem; border-radius: 999px;
+  border: 1px solid rgba(207, 47, 101, 0.28); background: var(--bg-blush);
+  color: var(--berry); font-size: 0.82rem; font-weight: 700; white-space: nowrap;
+  transition: background 200ms var(--ease), color 200ms var(--ease), border-color 200ms var(--ease);
+}
+.reset-link:hover,
+.reset-link:focus-visible { background: var(--berry); border-color: var(--berry); color: #fff; }
+@media (max-width: 640px) {
+  /* Reset and sort on one row; the sort box takes the rest of the width */
+  .counter-actions { width: 100%; flex-wrap: nowrap; gap: 0.6rem; }
+  .counter-actions .reset-link { flex: 0 0 auto; }
+  .counter-actions .sort-box { flex: 1 1 auto; min-width: 0; width: auto; }
+}
+@media (max-width: 374px) {
+  /* Smallest phones: slimmer padding so the longest sort label still fits */
+  .counter-actions { gap: 0.45rem; }
+  .counter-actions .reset-link { padding: 0 0.75rem; }
+  .counter-actions .sort-box { padding-inline: 0.7rem; }
+}
