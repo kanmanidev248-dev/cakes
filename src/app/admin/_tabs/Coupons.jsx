@@ -105,7 +105,7 @@ export default function CouponsTab() {
         <p className="checkout-notice">No coupons yet. Customers can enter a code under "Add a coupon" at checkout.</p>
       ) : (
         <div className="table-wrap bento-card checkout-card">
-          <table className="orders-table admin-table">
+          <table className="orders-table admin-table coupons-table">
             <thead>
               <tr><th>Code</th><th>Discount</th><th>Minimum spend</th><th>Usage / Limit</th><th>Expiry date</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr>
             </thead>

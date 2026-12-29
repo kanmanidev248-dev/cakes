@@ -88,18 +88,32 @@ export default function SettingsTab({ onAuthLost }) {
   return (
     <form className="admin-panel settings-form" onSubmit={save} noValidate>
       <div className="bento-card checkout-card">
-        <h2 className="checkout-heading">Top bar message</h2>
-        {field("announcement", "Message scrolling at the top of every page", area("announcement", 2))}
+        <h2 className="checkout-heading">Announcement on the website</h2>
+        <p className="muted">
+          This message moves across the dark strip at the very top of every page of the shop, above the logo and menu.
+          Use it for news such as delivery areas, holidays or offers.
+        </p>
+        {field("announcement", "Announcement text", area("announcement", 2))}
+        <div className="announce-preview" aria-hidden="true">
+          <span className="announce-preview-label">How it looks on the website</span>
+          <div className="announce-preview-site">
+            <div className="announce-preview-strip">{form.announcement.trim() || "Your announcement shows here"}</div>
+            <div className="announce-preview-nav">
+              <img src="/images/logo.png" alt="" width="26" height="26" />
+              <span>Home</span><span>Shop</span><span>About</span><span>Contact</span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="bento-card checkout-card">
         <h2 className="checkout-heading">Contact details</h2>
-        <p className="muted">Shown in the footer, on the Contact page and in order emails.</p>
+        <p className="muted">Shown at the bottom of every page, on the Contact page and in order emails.</p>
         <div className="form-grid">
           {field("email", "Email address", text("email", { type: "email" }))}
           {field("phone1", "Phone 1", text("phone1", { type: "tel" }))}
           {field("phone2", "Phone 2 (optional)", text("phone2", { type: "tel" }))}
-          <div className="span-2">{field("address", "Address (footer)", area("address", 2))}</div>
+          <div className="span-2">{field("address", "Address (shown at the bottom of every page)", area("address", 2))}</div>
         </div>
       </div>
 
@@ -118,7 +132,7 @@ export default function SettingsTab({ onAuthLost }) {
 
       <div className="bento-card checkout-card">
         <h2 className="checkout-heading">Outlets</h2>
-        <p className="muted">Listed in the footer, on the Contact page and in the checkout’s “Nearest outlet”.</p>
+        <p className="muted">Listed at the bottom of every page, on the Contact page and in the “Nearest outlet” box when customers order.</p>
         {errors.branches && <p className="form-error">{errors.branches}</p>}
         <div className="outlet-list">
           {form.branches.map((b, i) => {

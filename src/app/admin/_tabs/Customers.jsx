@@ -46,7 +46,7 @@ export default function CustomersTab({ onAuthLost, openOrders }) {
         <p className="checkout-notice">{customers.length === 0 ? "No customers yet." : "No customers match your search."}</p>
       ) : (
         <div className="table-wrap bento-card checkout-card">
-          <table className="orders-table admin-table">
+          <table className="orders-table admin-table customers-table">
             <thead>
               <tr><th>Customer</th><th>Phone</th><th>Orders</th><th>Spent</th><th>Last order</th><th><span className="sr-only">Actions</span></th></tr>
             </thead>

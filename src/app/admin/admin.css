@@ -112,3 +112,88 @@
 .admin-shell h2,
 .admin-shell h3,
 .admin-shell p { text-align: left; text-align-last: auto; }
+
+/* Site settings: a small picture of the shop's top strip, so it is clear
+   where the announcement appears */
+.announce-preview { display: grid; gap: 0.45rem; }
+.announce-preview-label { font-size: 0.8rem; font-weight: 700; color: var(--cocoa); }
+.announce-preview-site { border: 1px solid var(--line-soft); border-radius: 14px; overflow: hidden; background: #fff; }
+.announce-preview-strip {
+  background: var(--bg-plum); color: #fff4f8; font-size: 0.76rem; font-weight: 500;
+  padding: 0.45rem 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.announce-preview-nav { display: flex; align-items: center; gap: 1rem; padding: 0.45rem 0.9rem; font-size: 0.74rem; font-weight: 600; color: var(--cocoa-muted); }
+.announce-preview-nav img { width: 26px; height: 26px; object-fit: contain; margin-right: auto; }
+@media (max-width: 480px) {
+  .announce-preview-nav span:nth-of-type(n + 3) { display: none; }
+}
+
+/* ---------- Tables become cards when there is little room ----------
+   Measured on the page area itself (not the screen), so this also works
+   beside the side menu on landscape phones and tablets. The first cell
+   (cake, customer, order or code) is the card's title; the rest show as
+   "label  value" rows that wrap instead of running off the card. */
+.admin-content { container: admin / inline-size; }
+@container admin (max-width: 700px) {
+  .admin-shell .admin-table thead { display: none; }
+  .admin-shell .admin-table,
+  .admin-shell .admin-table tbody { display: block; }
+  .admin-shell .admin-table tr { display: grid; gap: 0.3rem; padding: 0.95rem 0; border-bottom: 1px solid var(--line-soft); }
+  .admin-shell .admin-table tbody tr:last-child { border-bottom: 0; }
+  .admin-shell .admin-table td {
+    display: flow-root; padding: 0.1rem 0 0.1rem 6.6rem; border: 0;
+    text-align: left; overflow-wrap: anywhere; min-width: 0;
+  }
+  .admin-shell .admin-table td[data-label]::before {
+    content: attr(data-label); float: left; width: 6rem; margin-left: -6.6rem; padding-top: 0.12rem;
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--cocoa-muted);
+  }
+  .admin-shell .admin-table td:first-child,
+  .admin-shell .admin-table td:not([data-label]) { padding-left: 0; }
+  .admin-shell .admin-table td:first-child::before,
+  .admin-shell .admin-table td[data-label="Actions"]::before { content: none; }
+  .admin-shell .admin-table td[data-label="Actions"] { padding: 0.45rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  .admin-shell .admin-table td[data-label="Actions"]:empty { display: none; }
+  .admin-shell .admin-table td[data-label="Status"] .admin-status { width: 100%; min-width: 0; max-width: 240px; }
+  .admin-shell .admin-table .order-detail-row td { padding-top: 0.4rem; }
+  .admin-shell .coupon-actions .link-btn { margin-left: 0; }
+  .admin-shell .coupon-admin-form .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Coupons and Customers have more columns, so they turn into cards sooner */
+@container admin (max-width: 780px) {
+  .admin-shell :is(.coupons-table, .customers-table) thead { display: none; }
+  .admin-shell :is(.coupons-table, .customers-table),
+  .admin-shell :is(.coupons-table, .customers-table) tbody { display: block; }
+  .admin-shell :is(.coupons-table, .customers-table) tr { display: grid; gap: 0.3rem; padding: 0.95rem 0; border-bottom: 1px solid var(--line-soft); }
+  .admin-shell :is(.coupons-table, .customers-table) tbody tr:last-child { border-bottom: 0; }
+  .admin-shell :is(.coupons-table, .customers-table) td {
+    display: flow-root; padding: 0.1rem 0 0.1rem 6.6rem; border: 0;
+    text-align: left; overflow-wrap: anywhere; min-width: 0;
+  }
+  .admin-shell :is(.coupons-table, .customers-table) td[data-label]::before {
+    content: attr(data-label); float: left; width: 6rem; margin-left: -6.6rem; padding-top: 0.12rem;
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--cocoa-muted);
+  }
+  .admin-shell :is(.coupons-table, .customers-table) td:first-child { padding-left: 0; }
+  .admin-shell :is(.coupons-table, .customers-table) td:first-child::before,
+  .admin-shell :is(.coupons-table, .customers-table) td[data-label="Actions"]::before { content: none; }
+  .admin-shell :is(.coupons-table, .customers-table) td[data-label="Actions"] { padding: 0.45rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  .admin-shell :is(.coupons-table, .customers-table) td[data-label="Actions"]:empty { display: none; }
+  .admin-shell .coupon-actions .link-btn { margin-left: 0; }
+  .admin-shell .coupon-admin-form .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container admin (max-width: 420px) {
+  .admin-shell .coupon-admin-form .form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Touch screens: text links get a finger-sized tap area */
+@media (pointer: coarse), (max-width: 920px) {
+  .admin-shell .link-btn { min-height: 40px; display: inline-flex; align-items: center; }
+  /* bigger tap area without pushing the text down */
+  .admin-shell td a,
+  .admin-shell .admin-detail a { display: inline-block; padding-block: 0.6rem; margin-block: -0.6rem; }
+}
+
+/* Soft buttons sit on white cards everywhere in the admin, so give them an edge */
+.admin-shell .btn-soft { border: 1px solid rgba(207, 47, 101, 0.22); background: var(--bg-blush); box-shadow: none; }
+.admin-shell .btn-soft:hover { border-color: var(--berry); color: var(--berry); }
