@@ -3,8 +3,8 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCart } from "../../../components/CartProvider";
-import { postJson } from "../../../lib/client";
+import { useCart } from "../../../../components/CartProvider";
+import { postJson } from "../../../../lib/client";
 
 function ResetForm() {
   const params = useSearchParams();

@@ -3,8 +3,8 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { formatINR, useCart } from "../../components/CartProvider";
-import { ORDER_STATUS_LABELS, formatDate, getJson, postJson } from "../../lib/client";
+import { formatINR, useCart } from "../../../components/CartProvider";
+import { ORDER_STATUS_LABELS, formatDate, getJson, postJson } from "../../../lib/client";
 
 function LoginForm() {
   const { setUser, showToast } = useCart();

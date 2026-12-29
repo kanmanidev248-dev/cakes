@@ -1,6 +1,6 @@
 import Link from "next/link";
-import PinkGlazeDrip from "../../components/PinkGlazeDrip";
-import { POLICIES } from "../../lib/data";
+import PinkGlazeDrip from "../../../components/PinkGlazeDrip";
+import { POLICIES } from "../../../lib/data";
 
 export const metadata = {
   title: "Policies – CallForCake",

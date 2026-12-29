@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatINR } from "../../../components/CartProvider";
-import { getJson, postJson } from "../../../lib/client";
+import { formatINR, getJson, postJson } from "../../../lib/client";
 
 const COUPON_TYPES = { percent: "Percentage discount", fixed: "Fixed cart discount" };
 const NEW_COUPON = { code: "", type: "percent", amount: "", minSpend: "", usageLimit: "", expiresOn: "" };

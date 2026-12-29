@@ -1,6 +1,4 @@
 import localFont from "next/font/local";
-import CartProvider from "../components/CartProvider";
-import { getPublicSite } from "../lib/server/site";
 import "./globals.css";
 
 // Fonts are self-hosted (src/fonts, SIL OFL) instead of next/font/google so the
@@ -39,12 +37,13 @@ export const metadata = {
   },
 };
 
-export default async function RootLayout({ children }) {
-  const site = await getPublicSite();
+// The page skeleton and fonts only. The shop's top bar, navbar, footer and
+// cart come from (shop)/layout.js, so the admin page (/admin) has none of them.
+export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${playfair.variable} ${inter.variable}`}>
       <body>
-        <CartProvider site={site}>{children}</CartProvider>
+        {children}
       </body>
     </html>
   );

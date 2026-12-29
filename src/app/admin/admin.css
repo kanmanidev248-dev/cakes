@@ -1,0 +1,24 @@
+/* Admin page: no shop top bar, navbar or footer, so it gets its own frame */
+.admin-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: linear-gradient(180deg, #fff1f5 0, var(--bg-milk) 260px);
+}
+.admin-section { padding: clamp(1.2rem, 3vw, 2.2rem) 0 3rem; }
+.admin-brand { display: flex; align-items: center; gap: 0.9rem; min-width: 0; }
+.admin-logo { width: 64px; height: 64px; object-fit: contain; flex-shrink: 0; }
+.admin-brand .eyebrow { margin-bottom: 0.1rem; }
+.admin-brand .section-title { margin: 0; }
+/* No bottom tab bar here, so the floating Save bar sits at the very bottom */
+.admin-shell .settings-save { bottom: 0.75rem; }
+@media (max-width: 640px) {
+  .admin-logo { width: 48px; height: 48px; }
+  .admin-head { align-items: center; }
+  .admin-tools { width: 100%; }
+}
+/* The shop centres headings and justifies paragraphs on phones; the admin
+   reads better left-aligned */
+.admin-shell h1,
+.admin-shell h2,
+.admin-shell h3,
+.admin-shell p { text-align: left; text-align-last: auto; }

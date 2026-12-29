@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatINR } from "../../../components/CartProvider";
-import { ORDER_STATUS_LABELS, getJson } from "../../../lib/client";
+import { formatINR, ORDER_STATUS_LABELS, getJson } from "../../../lib/client";
 import { when } from "./OrderRow";
 
 export default function DashboardTab({ onAuthLost, openOrders }) {

@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import PinkGlazeDrip from "../components/PinkGlazeDrip";
-import { formatINR, useCart } from "../components/CartProvider";
-import { useSingleFlip } from "../components/useSingleFlip";
-import { getVariantOptions, getVariantPrice } from "../lib/data";
+import PinkGlazeDrip from "../../components/PinkGlazeDrip";
+import { formatINR, useCart } from "../../components/CartProvider";
+import { useSingleFlip } from "../../components/useSingleFlip";
+import { getVariantOptions, getVariantPrice } from "../../lib/data";
 
 // Hero deck: the live site's Christmas & New Year cakes first, then two 4 Hrs Delivery cakes
 const DECK_IDS = ["plum-cake", "tea-cake", "gulkand", "berry-berry"];

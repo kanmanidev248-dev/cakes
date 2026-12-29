@@ -2,10 +2,10 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import PinkGlazeDrip from "../../components/PinkGlazeDrip";
-import { formatINR, useCart } from "../../components/CartProvider";
-import { SORT_RANKS, getVariantOptions, getVariantPrice } from "../../lib/data";
-import { useSingleFlip } from "../../components/useSingleFlip";
+import PinkGlazeDrip from "../../../components/PinkGlazeDrip";
+import { formatINR, useCart } from "../../../components/CartProvider";
+import { SORT_RANKS, getVariantOptions, getVariantPrice } from "../../../lib/data";
+import { useSingleFlip } from "../../../components/useSingleFlip";
 
 // Same sort options as the old shop, in the same order
 const SORT_OPTIONS = [

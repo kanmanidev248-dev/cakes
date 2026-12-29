@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { postJson } from "../../../lib/client";
+import { postJson } from "../../../../lib/client";
 
 export default function LostPasswordPage() {
   const [email, setEmail] = useState("");

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import PinkGlazeDrip from "../../components/PinkGlazeDrip";
-import { getSiteData } from "../../lib/server/site";
+import PinkGlazeDrip from "../../../components/PinkGlazeDrip";
+import { getSiteData } from "../../../lib/server/site";
 
 export const metadata = {
   title: "Call for Cake Coimbatore | Shop Locations & Contact",

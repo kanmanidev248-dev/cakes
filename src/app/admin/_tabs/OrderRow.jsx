@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatINR } from "../../../components/CartProvider";
-import { ORDER_STATUS_LABELS, postJson } from "../../../lib/client";
+import { formatINR, ORDER_STATUS_LABELS, postJson } from "../../../lib/client";
 
 export const STATUSES = ["pending-payment", "processing", "completed", "cancelled"];
 export const PAYMENT = { cod: "Cash on delivery", razorpay: "Pay by Razorpay" };

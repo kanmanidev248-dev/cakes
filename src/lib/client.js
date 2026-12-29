@@ -1,5 +1,9 @@
 // Small helpers shared by the shop's browser-side pages.
 
+export function formatINR(amount) {
+  return `₹${Number(amount).toLocaleString("en-IN")}`;
+}
+
 // POST JSON to one of the site's API routes. Always resolves to
 // { ok, status, data }; data.error holds a message to show the visitor.
 export async function postJson(url, body) {

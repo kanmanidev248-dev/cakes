@@ -1,4 +1,4 @@
-import PinkGlazeDrip from "../../components/PinkGlazeDrip";
+import PinkGlazeDrip from "../../../components/PinkGlazeDrip";
 
 export const metadata = {
   title: "My account – CallForCake",

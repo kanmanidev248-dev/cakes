@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { getVariantOptions, getVariantPrice } from "../lib/data";
+import { formatINR } from "../lib/client";
 
 const CartContext = createContext(null);
 
@@ -13,9 +14,9 @@ export function useCart() {
   return ctx;
 }
 
-export function formatINR(amount) {
-  return `₹${Number(amount).toLocaleString("en-IN")}`;
-}
+// Shop pages import formatINR from here; it lives in lib/client.js so the
+// admin page can use it without loading the shop's header and cart.
+export { formatINR };
 
 export const NAV_ITEMS = [
   { href: "/", label: "Home", icon: "home" },

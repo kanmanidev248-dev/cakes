@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatINR } from "../../../components/CartProvider";
-import { formatDate, getJson } from "../../../lib/client";
+import { formatINR, formatDate, getJson } from "../../../lib/client";
 
 export default function CustomersTab({ onAuthLost, openOrders }) {
   const [customers, setCustomers] = useState(null);

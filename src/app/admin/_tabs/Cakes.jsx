@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatINR } from "../../../components/CartProvider";
-import { getJson, postJson } from "../../../lib/client";
+import { formatINR, getJson, postJson } from "../../../lib/client";
 import { CATEGORY_CHOICES, FLAVOUR_CHOICES, OPTION_CHOICES, priceKeys } from "../../../lib/catalog";
 import { getVariantPrice } from "../../../lib/data";
 

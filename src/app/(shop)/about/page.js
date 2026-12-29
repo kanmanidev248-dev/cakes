@@ -1,6 +1,6 @@
 import Link from "next/link";
-import PinkGlazeDrip from "../../components/PinkGlazeDrip";
-import { ABOUT_SIGNOFF, ABOUT_STORY, BRAND } from "../../lib/data";
+import PinkGlazeDrip from "../../../components/PinkGlazeDrip";
+import { ABOUT_SIGNOFF, ABOUT_STORY, BRAND } from "../../../lib/data";
 
 export const metadata = {
   title: "About Call for Cake | Coimbatore Bakery Since 2012",

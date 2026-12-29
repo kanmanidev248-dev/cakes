@@ -73,14 +73,17 @@ export default function AdminPage() {
   const props = { onAuthLost: authLost, openOrders };
 
   return (
-    <section className="section section-white" style={{ paddingTop: "2.5rem", minHeight: "60vh" }}>
+    <section className="admin-section">
       <div className="container">
         <div className="admin-head">
-          <div>
+          <div className="admin-brand">
+            <img src="/images/logo.png" alt="Call For Cake" className="admin-logo" width="64" height="64" />
+            <div>
             <span className="eyebrow">Admin</span>
             <h1 className="section-title" style={{ fontSize: "clamp(1.8rem, 3.4vw, 2.6rem)" }}>
               {state === "ready" ? title : "Admin login"}
             </h1>
+            </div>
           </div>
           {state === "ready" && (
             <div className="admin-tools">

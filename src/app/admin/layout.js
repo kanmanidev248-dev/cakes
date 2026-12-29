@@ -1,8 +1,11 @@
+import "./admin.css";
+
 export const metadata = {
-  title: "Orders – CallForCake admin",
+  title: "Admin – Call For Cake",
   robots: { index: false, follow: false },
 };
 
+// The admin page has no shop top bar, navbar or footer.
 export default function AdminLayout({ children }) {
-  return children;
+  return <main className="admin-shell">{children}</main>;
 }

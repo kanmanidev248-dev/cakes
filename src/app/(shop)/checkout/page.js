@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import PinkGlazeDrip from "../../components/PinkGlazeDrip";
-import { formatINR, useCart } from "../../components/CartProvider";
-import { BRAND } from "../../lib/data";
-import { getJson, loadRazorpay, postJson } from "../../lib/client";
+import PinkGlazeDrip from "../../../components/PinkGlazeDrip";
+import { formatINR, useCart } from "../../../components/CartProvider";
+import { BRAND } from "../../../lib/data";
+import { getJson, loadRazorpay, postJson } from "../../../lib/client";
 
 const EMPTY = { firstName: "", lastName: "", address: "", city: BRAND.city, pincode: "", phone: "", email: "" };
 
