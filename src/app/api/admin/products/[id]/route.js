@@ -2,7 +2,7 @@ import { json, route } from "../../../../../lib/server/api";
 import { HttpError, isAdmin, readJson } from "../../../../../lib/server/auth";
 import { validateProduct } from "../../../../../lib/catalog";
 import { PRODUCTS } from "../../../../../lib/data";
-import { getSiteData, refreshSite } from "../../../../../lib/server/site";
+import { readSiteData, refreshSite } from "../../../../../lib/server/site";
 import { store } from "../../../../../lib/server/store";
 
 export const runtime = "nodejs";
@@ -22,7 +22,7 @@ export const POST = route(async (request, { params }) => {
   if (!(await isAdmin())) throw new HttpError(401, "Please log in.");
   const { id } = await params;
   const body = await readJson(request);
-  const { products } = await getSiteData();
+  const { products } = await readSiteData();
   const current = products.find((p) => p.id === id);
   if (!current) throw new HttpError(404, "Cake not found.");
   const builtIn = PRODUCTS.some((p) => p.id === id);

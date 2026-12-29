@@ -84,6 +84,12 @@ const PUBLIC_FIELDS = [
   "exactPrices", "isNew", "isBestSeller", "description", "image", "addedAt",
 ];
 
+// The same, read straight from the database without the cache. The admin
+// routes use this: they must see their own changes at once, and a cached read
+// made just before a save could otherwise be stored after the save cleared
+// the cache, bringing back the old cakes for up to 5 minutes.
+export const readSiteData = loadSiteData;
+
 // What the browser needs: visible cakes only, and no admin-only fields
 export async function getPublicSite() {
   const data = await getSiteData();

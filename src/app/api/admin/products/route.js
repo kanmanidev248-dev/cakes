@@ -1,7 +1,7 @@
 import { json, route } from "../../../../lib/server/api";
 import { HttpError, isAdmin, readJson } from "../../../../lib/server/auth";
 import { slugify, validateProduct } from "../../../../lib/catalog";
-import { getSiteData, refreshSite } from "../../../../lib/server/site";
+import { readSiteData, refreshSite } from "../../../../lib/server/site";
 import { store } from "../../../../lib/server/store";
 
 export const runtime = "nodejs";
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 // Every cake, hidden ones included, for the admin page's Cakes tab
 export const GET = route(async () => {
   if (!(await isAdmin())) throw new HttpError(401, "Please log in.");
-  const { products } = await getSiteData();
+  const { products } = await readSiteData();
   return json({ products });
 });
 
@@ -20,7 +20,7 @@ export const POST = route(async (request) => {
   const { product, errors } = validateProduct(await readJson(request));
   if (Object.keys(errors).length) return json({ error: "Please check the highlighted fields.", fields: errors }, 400);
 
-  const { products } = await getSiteData();
+  const { products } = await readSiteData();
   const base = slugify(product.name) || "cake";
   let id = base;
   for (let n = 2; products.some((p) => p.id === id); n++) id = `${base}-${n}`;

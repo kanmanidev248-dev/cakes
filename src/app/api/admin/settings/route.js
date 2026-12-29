@@ -1,6 +1,6 @@
 import { json, route } from "../../../../lib/server/api";
 import { HttpError, isAdmin, readJson } from "../../../../lib/server/auth";
-import { getSiteData, refreshSite, validateSettings } from "../../../../lib/server/site";
+import { readSiteData, refreshSite, validateSettings } from "../../../../lib/server/site";
 import { store } from "../../../../lib/server/store";
 
 export const runtime = "nodejs";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const GET = route(async () => {
   if (!(await isAdmin())) throw new HttpError(401, "Please log in.");
-  const { settings } = await getSiteData();
+  const { settings } = await readSiteData();
   return json({ settings });
 });
 
