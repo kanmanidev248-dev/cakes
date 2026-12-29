@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { getJson, postJson } from "../../lib/client";
 import CakesTab from "./_tabs/Cakes";
 import CouponsTab from "./_tabs/Coupons";
@@ -25,6 +24,8 @@ export default function AdminPage() {
   const [ordersSearch, setOrdersSearch] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  // On the admin subdomain (admin.callforcake.com), "View shop" opens the main site
+  const [shopUrl, setShopUrl] = useState("/");
 
   const check = async () => {
     const { ok, status, data } = await getJson("/api/admin/settings");
@@ -40,6 +41,8 @@ export default function AdminPage() {
   useEffect(() => {
     const fromUrl = window.location.hash.slice(1);
     if (TABS.some(([id]) => id === fromUrl)) setTab(fromUrl);
+    const { protocol, host } = window.location;
+    if (host.startsWith("admin.")) setShopUrl(`${protocol}//${host.slice(6)}/`);
     check();
   }, []);
 
@@ -81,7 +84,7 @@ export default function AdminPage() {
           </div>
           {state === "ready" && (
             <div className="admin-tools">
-              <Link href="/" className="btn btn-soft btn-sm" target="_blank">View shop ↗</Link>
+              <a href={shopUrl} className="btn btn-soft btn-sm" target="_blank" rel="noopener">View shop ↗</a>
               <button type="button" className="btn btn-soft btn-sm" onClick={logout}>Log out</button>
             </div>
           )}
