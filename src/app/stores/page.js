@@ -1,6 +1,6 @@
 import Link from "next/link";
 import PinkGlazeDrip from "../../components/PinkGlazeDrip";
-import { BRAND, BRANCHES, POLICIES } from "../../lib/data";
+import { getSiteData } from "../../lib/server/site";
 
 export const metadata = {
   title: "Call for Cake Coimbatore | Shop Locations & Contact",
@@ -15,7 +15,9 @@ function splitAddress(address) {
   return [parts.join(", "), tail];
 }
 
-export default function StoresPage() {
+export default async function StoresPage() {
+  // Outlets, phone, email and delivery note as set in the admin page
+  const { brand: BRAND, branches: BRANCHES, settings } = await getSiteData();
   return (
     <>
       <section className="hero" style={{ paddingBottom: "2.2rem" }}>
@@ -39,7 +41,7 @@ export default function StoresPage() {
               <span className="eyebrow" style={{ marginBottom: "0.25rem" }}>Shipping Policy</span>
               <h2 style={{ fontSize: "1.45rem" }}>Same Day Delivery</h2>
               <p style={{ fontSize: "0.86rem", color: "var(--cocoa-soft)", marginTop: "0.25rem" }}>
-                {POLICIES.shipping.points[0]}
+                {settings.deliveryNote}
               </p>
             </div>
             <div className="store-desk-actions">
@@ -78,14 +80,16 @@ export default function StoresPage() {
                 </p>
                 <div className="store-card-foot">
                   <a href={b.tel} className="store-phone-link">{b.phone}</a>
-                  <a
-                    href={b.mapUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="store-map-link"
-                  >
-                    Directions ↗
-                  </a>
+                  {b.mapUrl && (
+                    <a
+                      href={b.mapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="store-map-link"
+                    >
+                      Directions ↗
+                    </a>
+                  )}
                 </div>
               </article>
             ))}

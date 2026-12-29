@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PinkGlazeDrip from "../../../../components/PinkGlazeDrip";
-import { BRAND } from "../../../../lib/data";
+import { getSiteData } from "../../../../lib/server/site";
 import { orderKeyMatches, PAYMENT_LABELS, STATUS_LABELS } from "../../../../lib/server/orders";
 import { store } from "../../../../lib/server/store";
 
@@ -21,6 +21,7 @@ export default async function OrderReceivedPage({ params, searchParams }) {
   const order = await store.getOrder(Number(id));
   if (!order || !orderKeyMatches(order, key)) notFound();
 
+  const { brand: BRAND } = await getSiteData();
   const c = order.customer;
   const awaitingPayment = order.paymentMethod === "razorpay" && order.paymentStatus !== "paid";
 

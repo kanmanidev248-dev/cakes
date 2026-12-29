@@ -15,7 +15,7 @@ export const POST = route(async (request) => {
   const body = await readJson(request);
   const code = cleanCode(body.code);
   if (!code) throw new HttpError(400, "Please enter a coupon code.");
-  const { subtotal } = priceCart(body.items);
+  const { subtotal } = await priceCart(body.items);
   const coupon = await store.findCouponByCode(code);
   const discount = checkCoupon(coupon, code, subtotal);
   return json({ code: coupon.code, discount, subtotal, total: subtotal - discount });

@@ -3092,3 +3092,87 @@ main p.order-thanks { text-align: center; overflow-wrap: anywhere; }
   .counter-actions .reset-link { padding: 0 0.75rem; }
   .counter-actions .sort-box { padding-inline: 0.7rem; }
 }
+
+/* ---------- Admin: dashboard, cakes, customers, settings ---------- */
+.admin-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.admin-tabs::-webkit-scrollbar { display: none; }
+.admin-tabs .account-nav-item { white-space: nowrap; flex-shrink: 0; }
+.admin-panel { display: grid; gap: 1.1rem; }
+.admin-toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.admin-toolbar .pm-input { width: auto; min-width: 170px; }
+.admin-toolbar .admin-search { flex: 1 1 260px; min-width: 0; }
+.admin-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.admin-stat { display: grid; gap: 0.3rem; padding: 1.2rem 1.3rem; cursor: default; }
+.admin-stat:hover { transform: none; }
+.admin-stat-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--berry); }
+.admin-stat-value { font-family: var(--font-serif); font-size: 1.9rem; line-height: 1.1; color: var(--cocoa); }
+.admin-stat .muted { font-size: 0.8rem; }
+.admin-note { margin: -0.4rem 0 0; font-size: 0.78rem; }
+.admin-two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; align-items: start; }
+.admin-two-col .checkout-card { display: grid; gap: 0.9rem; }
+.admin-two-col .btn { justify-self: start; }
+.admin-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.admin-list li { display: flex; align-items: center; gap: 0.8rem; padding: 0.65rem 0; border-bottom: 1px solid var(--line-soft); font-size: 0.9rem; }
+.admin-list li:last-child { border-bottom: 0; }
+.admin-list-main { flex: 1; min-width: 0; }
+.admin-list-main small { display: block; color: var(--cocoa-muted); font-size: 0.76rem; }
+.admin-thumb { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; flex-shrink: 0; background: var(--bg-blush); }
+.cake-cell { display: flex; align-items: center; gap: 0.75rem; }
+.cake-cell small { display: block; font-size: 0.74rem; }
+.cakes-table tr.is-hidden .admin-thumb { opacity: 0.45; }
+.cake-form { display: grid; gap: 1.2rem; }
+.cake-form-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.cake-form-grid { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 1.4rem; align-items: start; }
+.field-label { font-size: 0.8rem; font-weight: 700; color: var(--cocoa); }
+.cake-photo-box {
+  aspect-ratio: 1; border-radius: 18px; overflow: hidden; display: grid; place-items: center;
+  background: var(--bg-blush); border: 1px dashed rgba(207, 47, 101, 0.3);
+}
+.cake-photo-box img { width: 100%; height: 100%; object-fit: cover; }
+.cake-photo.has-error .cake-photo-box { border-color: var(--berry); }
+.cake-photo-btn { justify-self: start; cursor: pointer; }
+.cake-prices { border: 1px solid var(--line-soft); border-radius: 16px; padding: 1rem; margin: 0; }
+.cake-prices legend { font-weight: 700; font-size: 0.9rem; padding: 0 0.4rem; }
+.cake-prices.has-error { border-color: var(--berry); }
+.cake-price-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; margin-bottom: 0.3rem; }
+.cake-flags { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; }
+.cake-form-actions { display: flex; flex-wrap: wrap; gap: 0.7rem 1rem; align-items: center; }
+.settings-form .checkout-card { display: grid; gap: 0.9rem; }
+.settings-form .muted { margin: -0.4rem 0 0; font-size: 0.84rem; }
+.outlet-list { display: grid; gap: 1rem; }
+.outlet-box { border: 1px solid var(--line-soft); border-radius: 16px; padding: 1rem; margin: 0; display: grid; gap: 0.8rem; }
+.outlet-box legend { font-weight: 700; font-size: 0.9rem; padding: 0 0.4rem; }
+.outlet-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.outlet-actions .link-btn { margin-left: auto; }
+.settings-save { display: grid; gap: 0.7rem; justify-items: start; position: sticky; bottom: 0.75rem; }
+@media (max-width: 1024px) {
+  .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 920px) {
+  .admin-two-col,
+  .cake-form-grid { grid-template-columns: minmax(0, 1fr); }
+  .cake-photo { max-width: 260px; }
+  .cake-price-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-toolbar .pm-input { flex: 1 1 160px; }
+  .settings-save { bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 480px) {
+  .admin-stats { gap: 0.7rem; }
+  .admin-stat { padding: 1rem; }
+  .admin-stat-value { font-size: 1.5rem; }
+  .settings-save .btn { width: 100%; }
+}
+/* Outlet without a map link: same look as the linked ones */
+.footer-links span { font-size: 0.87rem; color: rgba(255, 245, 248, 0.76); }
+/* Admin: soft buttons sit on white cards, so give them a visible edge */
+.admin-head .btn-soft,
+.admin-panel .btn-soft { border: 1px solid rgba(207, 47, 101, 0.22); background: var(--bg-blush); box-shadow: none; }
+.admin-head .btn-soft:hover,
+.admin-panel .btn-soft:hover { border-color: var(--berry); color: var(--berry); }
+/* Settings: the floating save bar gets its own background */
+.settings-save {
+  background: rgba(255, 255, 255, 0.96); padding: 0.75rem; border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(61, 22, 36, 0.12); border: 1px solid var(--line-soft);
+}
+.settings-save .checkout-notice,
+.settings-save .form-error { margin: 0; }

@@ -33,7 +33,7 @@ export const POST = route(async (request) => {
   if (method !== "cod" && method !== "razorpay") throw new HttpError(400, "Please choose a payment method.");
   if (method === "razorpay" && !razorpayEnabled()) throw new HttpError(400, "Online payment is not available right now.");
 
-  const { items, subtotal } = priceCart(body.items);
+  const { items, subtotal } = await priceCart(body.items);
   const user = await getSessionUser();
 
   // A Razorpay order the customer left unpaid to change their details is
@@ -80,7 +80,7 @@ export const POST = route(async (request) => {
       items,
       subtotal,
       total,
-      branch: validBranch(body.branch),
+      branch: await validBranch(body.branch),
       notes: typeof body.notes === "string" ? body.notes.trim().slice(0, 500) : null,
       couponCode: code || null,
       discount,

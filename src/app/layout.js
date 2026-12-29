@@ -1,5 +1,6 @@
 import localFont from "next/font/local";
 import CartProvider from "../components/CartProvider";
+import { getPublicSite } from "../lib/server/site";
 import "./globals.css";
 
 // Fonts are self-hosted (src/fonts, SIL OFL) instead of next/font/google so the
@@ -38,11 +39,12 @@ export const metadata = {
   },
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const site = await getPublicSite();
   return (
     <html lang="en" className={`${playfair.variable} ${inter.variable}`}>
       <body>
-        <CartProvider>{children}</CartProvider>
+        <CartProvider site={site}>{children}</CartProvider>
       </body>
     </html>
   );

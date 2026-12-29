@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PinkGlazeDrip from "../../components/PinkGlazeDrip";
 import { formatINR, useCart } from "../../components/CartProvider";
-import { BRAND, BRANCHES } from "../../lib/data";
+import { BRAND } from "../../lib/data";
 import { getJson, loadRazorpay, postJson } from "../../lib/client";
 
 const EMPTY = { firstName: "", lastName: "", address: "", city: BRAND.city, pincode: "", phone: "", email: "" };
@@ -24,7 +24,7 @@ function Field({ id, label, error, required = true, children }) {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { cart, cartSubtotal, cartReady, clearCart, user, openLogin, fulfillmentBranch, setFulfillmentBranch } = useCart();
+  const { cart, cartSubtotal, cartReady, clearCart, user, openLogin, fulfillmentBranch, setFulfillmentBranch, branches: BRANCHES } = useCart();
 
   const [form, setForm] = useState(EMPTY);
   const [notes, setNotes] = useState("");

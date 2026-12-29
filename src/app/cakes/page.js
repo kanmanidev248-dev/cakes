@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import PinkGlazeDrip from "../../components/PinkGlazeDrip";
 import { formatINR, useCart } from "../../components/CartProvider";
-import { PRODUCTS, SORT_RANKS, getVariantOptions, getVariantPrice } from "../../lib/data";
+import { SORT_RANKS, getVariantOptions, getVariantPrice } from "../../lib/data";
 import { useSingleFlip } from "../../components/useSingleFlip";
 
 // Same sort options as the old shop, in the same order
@@ -111,7 +111,7 @@ function CakesCatalogInner() {
   const searchQuery = searchParams.get("q") || "";
   const router = useRouter();
 
-  const { openCustomize } = useCart();
+  const { openCustomize, products: PRODUCTS } = useCart();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [activeFlavor, setActiveFlavor] = useState(initialFlavor);
   const [sortBy, setSortBy] = useState("popularity");
@@ -145,11 +145,12 @@ function CakesCatalogInner() {
 
     if (sortBy === "price-asc") list.sort((a, b) => a.minPrice - b.minPrice || popularityRank(a) - popularityRank(b));
     else if (sortBy === "price-desc") list.sort((a, b) => b.minPrice - a.minPrice || popularityRank(a) - popularityRank(b));
-    else if (sortBy === "latest") list.sort((a, b) => latestRank(a) - latestRank(b));
+    // Cakes added in the admin page come first, newest first
+    else if (sortBy === "latest") list.sort((a, b) => String(b.addedAt || "").localeCompare(String(a.addedAt || "")) || latestRank(a) - latestRank(b));
     else list.sort((a, b) => popularityRank(a) - popularityRank(b));
 
     return list;
-  }, [activeTab, activeFlavor, searchQuery, sortBy]);
+  }, [activeTab, activeFlavor, searchQuery, sortBy, PRODUCTS]);
 
   // Start again from the first 12 whenever the filter, search or sort changes
   useEffect(() => {

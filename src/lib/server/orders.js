@@ -1,11 +1,12 @@
 // Turns a cart sent by the browser into a priced order. Every price is looked
-// up again here from the menu (src/lib/data.js); prices sent by the browser
-// are ignored, so nobody can change what they pay.
+// up again here from the live menu (built-in cakes plus admin changes); prices
+// sent by the browser are ignored, so nobody can change what they pay.
 
 import crypto from "node:crypto";
-import { BRANCHES, BRAND, PRODUCTS, getVariantOptions, getVariantPrice } from "../data";
+import { BRAND, getVariantOptions, getVariantPrice } from "../data";
 import { HttpError, cleanEmail, isEmail } from "./auth";
 import { sendMail, shopNotifyEmail } from "./mail";
+import { getSiteData } from "./site";
 
 const MAX_LINES = 30;
 const MAX_QTY = 20;
@@ -21,12 +22,13 @@ export const PAYMENT_LABELS = { cod: "Cash on delivery", razorpay: "Pay by Razor
 
 const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
-export function priceCart(cartItems) {
+export async function priceCart(cartItems) {
   if (!Array.isArray(cartItems) || cartItems.length === 0) throw new HttpError(400, "Your cart is empty.");
   if (cartItems.length > MAX_LINES) throw new HttpError(400, "Too many items in the cart.");
+  const { products } = await getSiteData();
 
   const items = cartItems.map((line) => {
-    const product = PRODUCTS.find((p) => p.id === line?.id);
+    const product = products.find((p) => p.id === line?.id && !p.hidden);
     if (!product) throw new HttpError(400, "A cake in your cart is no longer available. Please remove it.");
     const opts = getVariantOptions(product);
     if (!opts.weights.includes(line.weight) || !opts.seconds.includes(line.second)) {
@@ -75,8 +77,9 @@ export function validateCustomer(input) {
   return { customer: c, errors };
 }
 
-export function validBranch(name) {
-  return BRANCHES.some((b) => b.name === name) ? name : null;
+export async function validBranch(name) {
+  const { branches } = await getSiteData();
+  return branches.some((b) => b.name === name) ? name : null;
 }
 
 export function newOrderKey() {
@@ -124,11 +127,12 @@ function orderText(order) {
 // Confirmation to the customer + new-order alert to the shop
 export async function sendOrderEmails(order, orderUrl) {
   const body = orderText(order);
+  const { brand } = await getSiteData();
   await Promise.all([
     sendMail({
       to: order.customer.email,
       subject: `Your Call For Cake order #${order.number}`,
-      text: `Hello ${order.customer.firstName},\n\nThank you for your order! We have received it and will call you if we need anything.\n\n${body}\n\nView your order: ${orderUrl}\n\nQuestions? Call ${BRAND.phones.map((p) => p.display).join(" / ")} or email ${BRAND.email}.\n\n${BRAND.name} – ${BRAND.tagline}`,
+      text: `Hello ${order.customer.firstName},\n\nThank you for your order! We have received it and will call you if we need anything.\n\n${body}\n\nView your order: ${orderUrl}\n\nQuestions? Call ${brand.phones.map((p) => p.display).join(" / ")} or email ${brand.email}.\n\n${BRAND.name} – ${BRAND.tagline}`,
     }),
     sendMail({
       to: shopNotifyEmail(),

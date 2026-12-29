@@ -10,7 +10,7 @@ export const GET = route(async (request) => {
   if (!(await isAdmin())) throw new HttpError(401, "Please log in.");
   const status = new URL(request.url).searchParams.get("status");
   const orders = await store.listOrders({
-    limit: 200,
+    limit: 500,
     status: ORDER_STATUSES.includes(status) ? status : undefined,
   });
   return json({ orders: orders.map(({ key, ...o }) => o) });

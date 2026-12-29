@@ -3,13 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  BRAND,
-  BRANCHES,
-  PRODUCTS,
-  getVariantOptions,
-  getVariantPrice,
-} from "../lib/data";
+import { getVariantOptions, getVariantPrice } from "../lib/data";
 
 const CartContext = createContext(null);
 
@@ -30,9 +24,6 @@ export const NAV_ITEMS = [
   { href: "/stores", label: "Contact Us", icon: "pin" },
   { href: "/policies", label: "Policies", icon: "doc" },
 ];
-
-const ANNOUNCEMENT =
-  "Welcome to CallforCake. Kindly note, currently we only delivery to Coimbatore location!. Thank you for your love and support.";
 
 // Small line icons for the tab bar (24x24 grid, stroke = currentColor)
 const TAB_ICON_PATHS = {
@@ -69,7 +60,11 @@ function TabIcon({ name }) {
   );
 }
 
-export default function CartProvider({ children }) {
+// site: the live cakes and settings (built-in ones plus admin changes),
+// loaded on the server by the root layout.
+export default function CartProvider({ children, site }) {
+  const { products: PRODUCTS, brand: BRAND, branches: BRANCHES } = site;
+  const ANNOUNCEMENT = BRAND.announcement;
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
@@ -218,7 +213,7 @@ export default function CartProvider({ children }) {
         p.description.toLowerCase().includes(q) ||
         p.flavor.toLowerCase().includes(q)
     );
-  }, [searchText]);
+  }, [searchText, PRODUCTS]);
 
   const submitSearch = (e) => {
     e.preventDefault();
@@ -319,6 +314,10 @@ export default function CartProvider({ children }) {
         setUser,
         refreshUser,
         logout,
+        products: PRODUCTS,
+        brand: BRAND,
+        branches: BRANCHES,
+        deliveryNote: site.deliveryNote,
       }}
     >
       {/* Top Announcement Bar (Notice Left + Social Media Icons Right) */}
@@ -334,6 +333,7 @@ export default function CartProvider({ children }) {
             </div>
           </div>
           <div className="top-utility-social">
+            {BRAND.social[1].url && (
             <a
               href={BRAND.social[1].url}
               target="_blank"
@@ -348,6 +348,8 @@ export default function CartProvider({ children }) {
                 <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
               </svg>
             </a>
+            )}
+            {BRAND.social[0].url && (
             <a
               href={BRAND.social[0].url}
               target="_blank"
@@ -360,6 +362,7 @@ export default function CartProvider({ children }) {
                 <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
               </svg>
             </a>
+            )}
           </div>
         </div>
       </div>
@@ -527,10 +530,12 @@ export default function CartProvider({ children }) {
               </div>
               <div className="footer-contact">
                 <a href={`mailto:${BRAND.email}`}>E-mail: {BRAND.email}</a>
-                <a href={BRAND.phones[0].href}>Phone: {BRAND.phones[0].display}</a>
-                <a href={BRAND.phones[1].href}>Phone: {BRAND.phones[1].display}</a>
+                {BRAND.phones.map((ph) => (
+                  <a key={ph.href} href={ph.href}>Phone: {ph.display}</a>
+                ))}
               </div>
               <div className="footer-social-icons">
+                {BRAND.social[1].url && (
                 <a
                   href={BRAND.social[1].url}
                   target="_blank"
@@ -545,6 +550,8 @@ export default function CartProvider({ children }) {
                     <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
                   </svg>
                 </a>
+                )}
+                {BRAND.social[0].url && (
                 <a
                   href={BRAND.social[0].url}
                   target="_blank"
@@ -557,6 +564,7 @@ export default function CartProvider({ children }) {
                     <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
                   </svg>
                 </a>
+                )}
               </div>
             </div>
 
@@ -565,9 +573,13 @@ export default function CartProvider({ children }) {
               <ul className="footer-links">
                 {BRANCHES.map((b) => (
                   <li key={b.id}>
-                    <a href={b.mapUrl} target="_blank" rel="noopener noreferrer">
-                      {b.name} ↗
-                    </a>
+                    {b.mapUrl ? (
+                      <a href={b.mapUrl} target="_blank" rel="noopener noreferrer">
+                        {b.name} ↗
+                      </a>
+                    ) : (
+                      <span>{b.name}</span>
+                    )}
                   </li>
                 ))}
               </ul>

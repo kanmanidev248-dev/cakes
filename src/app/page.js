@@ -5,12 +5,7 @@ import Link from "next/link";
 import PinkGlazeDrip from "../components/PinkGlazeDrip";
 import { formatINR, useCart } from "../components/CartProvider";
 import { useSingleFlip } from "../components/useSingleFlip";
-import {
-  BRANCHES,
-  PRODUCTS,
-  getVariantOptions,
-  getVariantPrice,
-} from "../lib/data";
+import { getVariantOptions, getVariantPrice } from "../lib/data";
 
 // Hero deck: the live site's Christmas & New Year cakes first, then two 4 Hrs Delivery cakes
 const DECK_IDS = ["plum-cake", "tea-cake", "gulkand", "berry-berry"];
@@ -34,7 +29,7 @@ const FLAVOR_PLATES = [
   { id: "classic", label: "Classic", title: "Classic Cakes", image: "/images/cake-vanilla-supreme.webp", filterKey: "classic" },
 ];
 
-function plateSummary(plate) {
+function plateSummary(plate, PRODUCTS) {
   if (plate.desc) return plate.desc;
   const list = PRODUCTS.filter((p) => p.flavor === plate.filterKey);
   const from = Math.min(...list.map((p) => p.minPrice));
@@ -56,26 +51,29 @@ function getPriceRows(product) {
 }
 
 export default function HomePage() {
-  const { openCustomize, showToast } = useCart();
+  const { openCustomize, showToast, products: PRODUCTS, branches: BRANCHES } = useCart();
   const [deckIndex, setDeckIndex] = useState(0);
   const [activePlateId, setActivePlateId] = useState("festive");
   const { isFlipped, toggleFlip } = useSingleFlip();
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setDeckIndex((i) => (i + 1) % DECK_IDS.length);
-    }, 5200);
-    return () => clearInterval(timer);
-  }, []);
-
   const deckProducts = useMemo(
     () => DECK_IDS.map((id) => PRODUCTS.find((p) => p.id === id)).filter(Boolean),
-    []
+    [PRODUCTS]
   );
+
+  // Cycle through the deck (fewer cards if a deck cake is hidden in the admin page)
+  const deckCount = deckProducts.length;
+  useEffect(() => {
+    if (deckCount < 2) return;
+    const timer = setInterval(() => {
+      setDeckIndex((i) => (i + 1) % deckCount);
+    }, 5200);
+    return () => clearInterval(timer);
+  }, [deckCount]);
 
   const flipFeatured = useMemo(
     () => FLIP_FEATURED_IDS.map((id) => PRODUCTS.find((p) => p.id === id)).filter(Boolean),
-    []
+    [PRODUCTS]
   );
 
   const activePlate =
@@ -86,7 +84,7 @@ export default function HomePage() {
       return PRODUCTS.filter((p) => p.category === "christmas");
     }
     return PRODUCTS.filter((p) => p.flavor === activePlate.filterKey).slice(0, 5);
-  }, [activePlate]);
+  }, [activePlate, PRODUCTS]);
 
   const surpriseCake = () => {
     const pick = PRODUCTS[Math.floor(Math.random() * PRODUCTS.length)];
@@ -247,7 +245,7 @@ export default function HomePage() {
                 {activePlate.title}
               </h3>
               <p style={{ color: "var(--cocoa-soft)", fontSize: "0.95rem" }}>
-                {plateSummary(activePlate)}
+                {plateSummary(activePlate, PRODUCTS)}
               </p>
 
               <div className="fs-pills">
