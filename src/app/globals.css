@@ -2946,9 +2946,6 @@ textarea.pm-input { resize: vertical; min-height: 90px; font: inherit; }
 .orders-table td { padding: 0.75rem; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
 
 /* Admin orders page */
-.admin-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
-.admin-tools { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
-.admin-tools .pm-input { width: auto; min-width: 170px; }
 .admin-status { padding: 0.4rem 0.6rem; min-width: 150px; }
 .order-detail-row td { background: var(--bg-milk); }
 .admin-detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; font-size: 0.86rem; line-height: 1.6; }
@@ -3054,8 +3051,6 @@ main p.order-thanks { text-align: center; overflow-wrap: anywhere; }
 .pay-option.unavailable { opacity: 0.6; cursor: not-allowed; }
 
 /* ---------- Admin: tabs and coupons ---------- */
-.admin-tabs { display: inline-flex; flex-direction: row; gap: 0.25rem; margin-bottom: 1.2rem; }
-.admin-tabs .account-nav-item { padding: 0.55rem 1.2rem; }
 .admin-coupons { display: grid; gap: 1.2rem; }
 .coupon-admin-form { display: grid; gap: 1rem; }
 .coupon-admin-form .btn { justify-self: start; min-width: 160px; }
@@ -3094,9 +3089,6 @@ main p.order-thanks { text-align: center; overflow-wrap: anywhere; }
 }
 
 /* ---------- Admin: dashboard, cakes, customers, settings ---------- */
-.admin-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-.admin-tabs::-webkit-scrollbar { display: none; }
-.admin-tabs .account-nav-item { white-space: nowrap; flex-shrink: 0; }
 .admin-panel { display: grid; gap: 1.1rem; }
 .admin-toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
 .admin-toolbar .pm-input { width: auto; min-width: 170px; }
@@ -3165,9 +3157,7 @@ main p.order-thanks { text-align: center; overflow-wrap: anywhere; }
 /* Outlet without a map link: same look as the linked ones */
 .footer-links span { font-size: 0.87rem; color: rgba(255, 245, 248, 0.76); }
 /* Admin: soft buttons sit on white cards, so give them a visible edge */
-.admin-head .btn-soft,
 .admin-panel .btn-soft { border: 1px solid rgba(207, 47, 101, 0.22); background: var(--bg-blush); box-shadow: none; }
-.admin-head .btn-soft:hover,
 .admin-panel .btn-soft:hover { border-color: var(--berry); color: var(--berry); }
 /* Settings: the floating save bar gets its own background */
 .settings-save {

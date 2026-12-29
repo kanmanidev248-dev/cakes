@@ -1,20 +1,110 @@
-/* Admin page: no shop top bar, navbar or footer, so it gets its own frame */
+/* Admin page: no shop top bar, navbar or footer, so it gets its own frame:
+   a side menu on the left (hidden with the menu button) and the page beside it */
 .admin-shell {
+  --admin-side: 248px;
   min-height: 100vh;
   min-height: 100dvh;
   background: linear-gradient(180deg, #fff1f5 0, var(--bg-milk) 260px);
 }
-.admin-section { padding: clamp(1.2rem, 3vw, 2.2rem) 0 3rem; }
+
+/* ---------- Login ---------- */
+.admin-login { display: grid; place-items: start center; padding: clamp(2rem, 8vh, 5rem) 1.25rem 3rem; }
+.admin-login-box { width: min(440px, 100%); display: grid; gap: 1.4rem; }
 .admin-brand { display: flex; align-items: center; gap: 0.9rem; min-width: 0; }
 .admin-logo { width: 64px; height: 64px; object-fit: contain; flex-shrink: 0; }
 .admin-brand .eyebrow { margin-bottom: 0.1rem; }
-.admin-brand .section-title { margin: 0; }
+.admin-title { margin: 0; font-size: clamp(1.6rem, 3vw, 2.3rem); }
+
+/* ---------- Side menu ---------- */
+.admin-sidebar {
+  position: fixed; inset: 0 auto 0 0; z-index: 60;
+  width: var(--admin-side);
+  display: flex; flex-direction: column; gap: 1.2rem;
+  padding: 1.2rem 0.9rem calc(1rem + env(safe-area-inset-bottom));
+  background: #fff;
+  border-right: 1px solid var(--line-soft);
+  box-shadow: 8px 0 30px -22px rgba(61, 22, 36, 0.25);
+  overflow-y: auto; overscroll-behavior: contain;
+  transition: transform 0.28s ease, visibility 0s linear 0s;
+}
+.admin-side-brand { display: flex; align-items: center; gap: 0.7rem; padding: 0 0.4rem; }
+.admin-side-brand img { width: 52px; height: 52px; object-fit: contain; }
+.admin-side-brand .eyebrow { margin: 0; }
+.admin-nav { display: grid; gap: 0.25rem; }
+.admin-side-foot { margin-top: auto; display: grid; gap: 0.25rem; padding-top: 0.9rem; border-top: 1px solid var(--line-soft); }
+.admin-nav-item {
+  display: flex; align-items: center; gap: 0.75rem; width: 100%;
+  padding: 0.7rem 0.85rem; border: 0; border-radius: 14px;
+  background: transparent; color: var(--cocoa-soft);
+  font: inherit; font-size: 0.92rem; font-weight: 600; text-align: left; text-decoration: none;
+  cursor: pointer; transition: background 0.18s ease, color 0.18s ease;
+}
+.admin-nav-item:hover { background: var(--bg-blush); color: var(--berry); }
+.admin-nav-item.active { background: var(--berry); color: #fff; box-shadow: 0 10px 22px -12px rgba(207, 47, 101, 0.7); }
+.admin-nav-item:focus-visible { outline: 2px solid var(--berry); outline-offset: 2px; }
+.admin-nav-icon { flex-shrink: 0; }
+
+/* ---------- Page beside the menu ---------- */
+.admin-main { min-width: 0; margin-left: var(--admin-side); transition: margin-left 0.28s ease; }
+.admin-topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: 0.9rem;
+  padding: 0.8rem clamp(1rem, 3vw, 2rem);
+  background: rgba(255, 246, 249, 0.92);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line-soft);
+}
+.admin-topbar-title { min-width: 0; }
+.admin-topbar-title .eyebrow { margin-bottom: 0; }
+.admin-topbar .admin-title { font-size: clamp(1.4rem, 2.6vw, 1.9rem); line-height: 1.15; }
+.admin-menu-btn {
+  display: inline-grid; place-items: center; flex-shrink: 0;
+  width: 44px; height: 44px; border-radius: 14px;
+  border: 1px solid rgba(207, 47, 101, 0.22); background: #fff; color: var(--cocoa);
+  cursor: pointer; transition: color 0.18s ease, border-color 0.18s ease;
+}
+.admin-menu-btn:hover { color: var(--berry); border-color: var(--berry); }
+.admin-menu-btn:focus-visible { outline: 2px solid var(--berry); outline-offset: 2px; }
+.admin-content { padding: clamp(1rem, 2.5vw, 1.6rem) clamp(1rem, 3vw, 2rem) 3rem; max-width: 1320px; }
+.admin-backdrop { display: none; }
+
+/* Computer: the menu button slides the menu away to the left */
+@media (min-width: 921px) {
+  .admin-app.nav-hidden .admin-sidebar {
+    transform: translateX(-100%); visibility: hidden;
+    transition: transform 0.28s ease, visibility 0s linear 0.28s;
+  }
+  .admin-app.nav-hidden .admin-main { margin-left: 0; }
+}
+
+/* Phone and tablet: the menu is a drawer, closed until the menu button opens it */
+@media (max-width: 920px) {
+  .admin-main { margin-left: 0; }
+  .admin-sidebar {
+    width: min(280px, 84vw);
+    transform: translateX(-100%); visibility: hidden;
+    transition: transform 0.28s ease, visibility 0s linear 0.28s;
+  }
+  .admin-app.drawer-open .admin-sidebar {
+    transform: none; visibility: visible;
+    transition: transform 0.28s ease, visibility 0s linear 0s;
+  }
+  .admin-app.drawer-open .admin-backdrop {
+    display: block; position: fixed; inset: 0; z-index: 55;
+    background: rgba(61, 22, 36, 0.35);
+    animation: admin-fade 0.2s ease;
+  }
+}
+@keyframes admin-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar, .admin-main { transition: none !important; }
+  .admin-backdrop { animation: none !important; }
+}
+
 /* No bottom tab bar here, so the floating Save bar sits at the very bottom */
 .admin-shell .settings-save { bottom: 0.75rem; }
 @media (max-width: 640px) {
   .admin-logo { width: 48px; height: 48px; }
-  .admin-head { align-items: center; }
-  .admin-tools { width: 100%; }
 }
 /* The shop centres headings and justifies paragraphs on phones; the admin
    reads better left-aligned */
