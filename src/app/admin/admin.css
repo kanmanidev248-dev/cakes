@@ -159,28 +159,33 @@
   .admin-shell .coupon-actions .link-btn { margin-left: 0; }
   .admin-shell .coupon-admin-form .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* Coupons and Customers have more columns, so they turn into cards sooner */
+/* Coupons, Customers and Cakes have more columns (or wide buttons), so they
+   turn into cards sooner: beside the side menu on an iPad in landscape the
+   cake table was squeezed until Edit and Hide touched */
 @container admin (max-width: 780px) {
-  .admin-shell :is(.coupons-table, .customers-table) thead { display: none; }
-  .admin-shell :is(.coupons-table, .customers-table),
-  .admin-shell :is(.coupons-table, .customers-table) tbody { display: block; }
-  .admin-shell :is(.coupons-table, .customers-table) tr { display: grid; gap: 0.3rem; padding: 0.95rem 0; border-bottom: 1px solid var(--line-soft); }
-  .admin-shell :is(.coupons-table, .customers-table) tbody tr:last-child { border-bottom: 0; }
-  .admin-shell :is(.coupons-table, .customers-table) td {
+  .admin-shell :is(.coupons-table, .customers-table, .cakes-table) thead { display: none; }
+  .admin-shell :is(.coupons-table, .customers-table, .cakes-table),
+  .admin-shell :is(.coupons-table, .customers-table, .cakes-table) tbody { display: block; }
+  .admin-shell :is(.coupons-table, .customers-table, .cakes-table) tr { display: grid; gap: 0.3rem; padding: 0.95rem 0; border-bottom: 1px solid var(--line-soft); }
+  .admin-shell :is(.coupons-table, .customers-table, .cakes-table) tbody tr:last-child { border-bottom: 0; }
+  .admin-shell :is(.coupons-table, .customers-table, .cakes-table) td {
     display: flow-root; padding: 0.1rem 0 0.1rem 6.6rem; border: 0;
     text-align: left; overflow-wrap: anywhere; min-width: 0;
   }
-  .admin-shell :is(.coupons-table, .customers-table) td[data-label]::before {
+  .admin-shell :is(.coupons-table, .customers-table, .cakes-table) td[data-label]::before {
     content: attr(data-label); float: left; width: 6rem; margin-left: -6.6rem; padding-top: 0.12rem;
     font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--cocoa-muted);
   }
-  .admin-shell :is(.coupons-table, .customers-table) td:first-child { padding-left: 0; }
-  .admin-shell :is(.coupons-table, .customers-table) td:first-child::before,
-  .admin-shell :is(.coupons-table, .customers-table) td[data-label="Actions"]::before { content: none; }
-  .admin-shell :is(.coupons-table, .customers-table) td[data-label="Actions"] { padding: 0.45rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
-  .admin-shell :is(.coupons-table, .customers-table) td[data-label="Actions"]:empty { display: none; }
+  .admin-shell :is(.coupons-table, .customers-table, .cakes-table) td:first-child { padding-left: 0; }
+  .admin-shell :is(.coupons-table, .customers-table, .cakes-table) td:first-child::before,
+  .admin-shell :is(.coupons-table, .customers-table, .cakes-table) td[data-label="Actions"]::before { content: none; }
+  .admin-shell :is(.coupons-table, .customers-table, .cakes-table) td[data-label="Actions"] { padding: 0.45rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  .admin-shell :is(.coupons-table, .customers-table, .cakes-table) td[data-label="Actions"]:empty { display: none; }
   .admin-shell .coupon-actions .link-btn { margin-left: 0; }
   .admin-shell .coupon-admin-form .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* a little room under the customer's email, so its tap area does not run
+     into the phone number's on the next line */
+  .admin-shell .customers-table td:first-child { padding-bottom: 1.35rem; }
 }
 @container admin (max-width: 420px) {
   .admin-shell .coupon-admin-form .form-grid { grid-template-columns: minmax(0, 1fr); }
@@ -197,3 +202,26 @@
 /* Soft buttons sit on white cards everywhere in the admin, so give them an edge */
 .admin-shell .btn-soft { border: 1px solid rgba(207, 47, 101, 0.22); background: var(--bg-blush); box-shadow: none; }
 .admin-shell .btn-soft:hover { border-color: var(--berry); color: var(--berry); }
+
+/* Cake prices: a label like "500 gm · Eggless" can wrap on a small phone;
+   keep the price boxes in each row level anyway */
+.admin-shell .cake-price-grid { align-items: end; }
+
+/* Dashboard "Latest orders": order numbers get one width, so the names
+   beside them line up */
+.admin-shell .admin-list .link-btn { min-width: 4.6em; flex-shrink: 0; }
+
+/* Short screens (a phone turned sideways): a tighter side menu, so View shop
+   and Log out fit without scrolling */
+@media (max-height: 520px) {
+  .admin-sidebar { gap: 0.5rem; padding-block: 0.6rem calc(0.6rem + env(safe-area-inset-bottom)); }
+  .admin-side-brand img { width: 36px; height: 36px; }
+  .admin-nav, .admin-side-foot { gap: 0.1rem; }
+  .admin-nav-item { padding-block: 0.45rem; }
+  .admin-side-foot { padding-top: 0.45rem; }
+}
+/* Very short (iPhone SE turned sideways): drop the small logo at the top of
+   the menu; the top bar already says Admin */
+@media (max-height: 400px) {
+  .admin-side-brand { display: none; }
+}
