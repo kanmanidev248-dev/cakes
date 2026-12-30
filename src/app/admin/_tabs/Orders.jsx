@@ -13,8 +13,22 @@ export default function OrdersTab({ initialSearch = "", onAuthLost }) {
   const [filter, setFilter] = useState("");
   const [search, setSearch] = useState(initialSearch);
   const [error, setError] = useState("");
+  const [note, setNote] = useState("");
+
+  // A status change updates the row; when the list is filtered to one status
+  // and the order no longer matches, it leaves the list (with a short note)
+  const updated = (u) => {
+    if (filter && u.status !== filter) {
+      setOrders((list) => list.filter((x) => x.id !== u.id));
+      setNote(`Order #${u.number} is now ${ORDER_STATUS_LABELS[u.status]}, so it has left this list.`);
+    } else {
+      setOrders((list) => list.map((x) => (x.id === u.id ? u : x)));
+      setNote("");
+    }
+  };
 
   const load = async (status = filter) => {
+    setNote("");
     const { ok, status: code, data } = await getJson(`/api/admin/orders${status ? `?status=${status}` : ""}`);
     if (code === 401) return onAuthLost();
     if (ok) {
@@ -52,6 +66,7 @@ export default function OrdersTab({ initialSearch = "", onAuthLost }) {
       </div>
 
       {error && <p className="form-error" role="alert">{error}</p>}
+      {note && <p className="checkout-notice" role="status">{note}</p>}
       {orders === null ? (
         <p className="muted">Loading…</p>
       ) : shown.length === 0 ? (
@@ -64,7 +79,7 @@ export default function OrdersTab({ initialSearch = "", onAuthLost }) {
             </thead>
             <tbody>
               {shown.map((o) => (
-                <OrderRow key={o.id} order={o} onChange={(u) => setOrders((list) => list.map((x) => (x.id === u.id ? u : x)))} />
+                <OrderRow key={o.id} order={o} onChange={updated} onAuthLost={onAuthLost} />
               ))}
             </tbody>
           </table>

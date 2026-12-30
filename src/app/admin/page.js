@@ -281,7 +281,7 @@ export default function AdminPage() {
           {tab === "dashboard" && <DashboardTab {...props} />}
           {tab === "orders" && <OrdersTab initialSearch={ordersSearch} onAuthLost={authLost} />}
           {tab === "cakes" && <CakesTab onAuthLost={authLost} />}
-          {tab === "coupons" && <CouponsTab />}
+          {tab === "coupons" && <CouponsTab onAuthLost={authLost} />}
           {tab === "customers" && <CustomersTab {...props} />}
           {tab === "settings" && <SettingsTab onAuthLost={authLost} />}
         </div>

@@ -10,15 +10,16 @@ export const when = (iso) =>
   new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
 
-export default function OrderRow({ order, onChange }) {
+export default function OrderRow({ order, onChange, onAuthLost = () => {} }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const c = order.customer;
 
   const changeStatus = async (status) => {
     setBusy(true);
-    const { ok, data } = await postJson(`/api/admin/orders/${order.id}`, { status });
+    const { ok, status: code, data } = await postJson(`/api/admin/orders/${order.id}`, { status });
     setBusy(false);
+    if (code === 401) return onAuthLost(); // signed out: back to the login page
     if (ok) onChange(data.order);
     else alert(data.error);
   };

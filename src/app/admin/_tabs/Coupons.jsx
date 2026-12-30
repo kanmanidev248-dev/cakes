@@ -16,7 +16,7 @@ function couponState(c) {
   return "Active";
 }
 
-export default function CouponsTab() {
+export default function CouponsTab({ onAuthLost = () => {} }) {
   const [coupons, setCoupons] = useState(null);
   const [form, setForm] = useState(NEW_COUPON);
   const [errors, setErrors] = useState({});
@@ -24,7 +24,8 @@ export default function CouponsTab() {
   const [busy, setBusy] = useState(false);
 
   const load = async () => {
-    const { ok, data } = await getJson("/api/admin/coupons");
+    const { ok, status, data } = await getJson("/api/admin/coupons");
+    if (status === 401) return onAuthLost();
     if (ok) setCoupons(data.coupons);
     else setMessage(data.error || "Could not load coupons.");
   };
@@ -41,8 +42,9 @@ export default function CouponsTab() {
     e.preventDefault();
     setBusy(true);
     setMessage("");
-    const { ok, data } = await postJson("/api/admin/coupons", form);
+    const { ok, status, data } = await postJson("/api/admin/coupons", form);
     setBusy(false);
+    if (status === 401) return onAuthLost();
     if (!ok) {
       setErrors(data.fields || {});
       setMessage(data.error);
@@ -55,14 +57,16 @@ export default function CouponsTab() {
   };
 
   const toggle = async (c) => {
-    const { ok, data } = await postJson(`/api/admin/coupons/${c.id}`, { active: !c.active });
+    const { ok, status, data } = await postJson(`/api/admin/coupons/${c.id}`, { active: !c.active });
+    if (status === 401) return onAuthLost();
     if (ok) setCoupons((list) => list.map((x) => (x.id === c.id ? data.coupon : x)));
     else alert(data.error);
   };
 
   const remove = async (c) => {
     if (!confirm(`Delete coupon "${c.code}"? Orders that used it keep their discount.`)) return;
-    const { ok, data } = await postJson(`/api/admin/coupons/${c.id}`, { delete: true });
+    const { ok, status, data } = await postJson(`/api/admin/coupons/${c.id}`, { delete: true });
+    if (status === 401) return onAuthLost();
     if (ok) {
       setCoupons((list) => list.filter((x) => x.id !== c.id));
       setMessage("");
