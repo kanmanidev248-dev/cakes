@@ -2,7 +2,7 @@ import { json, route } from "../../../../lib/server/api";
 import {
   HttpError,
   adminConfigured,
-  adminPasswordMatches,
+  adminLoginMatches,
   rateLimited,
   readJson,
   startAdminSession,
@@ -11,10 +11,10 @@ import {
 export const runtime = "nodejs";
 
 export const POST = route(async (request) => {
-  if (!adminConfigured()) throw new HttpError(503, "The orders page is not set up yet (ADMIN_PASSWORD is missing).");
+  if (!adminConfigured()) throw new HttpError(503, "The admin page is not set up yet: ADMIN_PASSWORD is missing or shorter than 10 characters.");
   if (rateLimited(request, "admin-login", 8, 15 * 60)) throw new HttpError(429, "Too many attempts. Please wait 15 minutes.");
   const body = await readJson(request);
-  if (!adminPasswordMatches(body.password)) return json({ error: "Wrong password." }, 401);
+  if (!adminLoginMatches(body.username, body.password)) return json({ error: "Wrong username or password." }, 401);
   await startAdminSession();
   return json({ ok: true });
 });

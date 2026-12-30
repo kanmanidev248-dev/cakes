@@ -40,7 +40,11 @@ export default function AdminPage() {
   const [state, setState] = useState("loading"); // loading | login | ready
   const [tab, setTab] = useState("dashboard");
   const [ordersSearch, setOrdersSearch] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPw, setShowPw] = useState(false);
+  const [capsOn, setCapsOn] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   // On the admin subdomain (admin.callforcake.com), "View shop" opens the main site
   const [shopUrl, setShopUrl] = useState("/");
@@ -113,14 +117,22 @@ export default function AdminPage() {
 
   const login = async (e) => {
     e.preventDefault();
-    const { ok, data } = await postJson("/api/admin/login", { password });
-    if (!ok) return setError(data.error);
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    const { ok, data } = await postJson("/api/admin/login", { username, password });
+    setBusy(false);
+    if (!ok) return setError(data.error || "Could not log in. Please try again.");
     setPassword("");
+    setShowPw(false);
     check();
   };
+  // Warn when Caps Lock is on while typing the password
+  const watchCaps = (e) => setCapsOn(Boolean(e.getModifierState?.("CapsLock")));
 
   const logout = async () => {
     await postJson("/api/admin/logout");
+    setError("");
     setState("login");
   };
 
@@ -129,29 +141,77 @@ export default function AdminPage() {
 
   if (state !== "ready") {
     return (
-      <section className="admin-section admin-login">
-        <div className="admin-login-box">
-          <div className="admin-brand">
-            <img src="/images/logo.png" alt="Call For Cake" className="admin-logo" width="64" height="64" />
-            <div>
-              <span className="eyebrow">Admin</span>
-              <h1 className="section-title admin-title">Admin login</h1>
-            </div>
+      <section className="admin-login">
+        <div className="admin-login-card">
+          <div className="admin-login-head">
+            <img src="/images/logo.png" alt="Call For Cake" className="admin-login-logo" width="88" height="88" />
+            <span className="eyebrow">Admin</span>
+            <h1 className="section-title admin-title">Log in</h1>
+            <p className="muted">Sign in to manage orders, cakes and the shop.</p>
           </div>
 
-          {state === "loading" && <p className="muted">Loading…</p>}
+          {state === "loading" && <p className="muted admin-login-loading">Loading…</p>}
 
           {state === "login" && (
-            <form className="bento-card checkout-card account-form" onSubmit={login}>
+            <form className="admin-login-form" onSubmit={login}>
               <div className="field">
-                <label htmlFor="admin-pw">Admin password</label>
-                <input id="admin-pw" type="password" className="pm-input" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                <label htmlFor="admin-user">Username</label>
+                <input
+                  id="admin-user"
+                  className="pm-input"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  autoFocus
+                  required
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="admin-pw">Password</label>
+                <div className="pw-wrap">
+                  <input
+                    id="admin-pw"
+                    type={showPw ? "text" : "password"}
+                    className="pm-input"
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    onKeyDown={watchCaps}
+                    onKeyUp={watchCaps}
+                    onBlur={() => setCapsOn(false)}
+                    aria-describedby={capsOn ? "admin-caps" : undefined}
+                  />
+                  <button
+                    type="button"
+                    className="pw-toggle"
+                    onClick={() => setShowPw((s) => !s)}
+                    aria-label={showPw ? "Hide password" : "Show password"}
+                    aria-pressed={showPw}
+                    title={showPw ? "Hide password" : "Show password"}
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      {showPw ? (
+                        <><path d="M10.7 5.1A10 10 0 0 1 12 5c5 0 9 4.5 10 7a13 13 0 0 1-2.2 3.3" /><path d="M6.6 6.6A13 13 0 0 0 2 12c1 2.5 5 7 10 7a9.7 9.7 0 0 0 5.4-1.6" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /><path d="m2 2 20 20" /></>
+                      ) : (
+                        <><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>
+                      )}
+                    </svg>
+                  </button>
+                </div>
+                {capsOn && <p id="admin-caps" className="caps-note">Caps Lock is on</p>}
               </div>
               {error && <p className="form-error" role="alert">{error}</p>}
-              <button type="submit" className="btn btn-berry">Log in</button>
+              <button type="submit" className="btn btn-berry admin-login-btn" disabled={busy}>
+                {busy ? "Logging in…" : "Log in"}
+              </button>
             </form>
           )}
         </div>
+        <a href={shopUrl} className="admin-login-back">← Back to shop</a>
       </section>
     );
   }

@@ -136,11 +136,25 @@ export function adminConfigured() {
   return Boolean(process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.length >= 10);
 }
 
-export function adminPasswordMatches(password) {
-  if (!adminConfigured() || typeof password !== "string") return false;
-  const a = crypto.createHash("sha256").update(password).digest();
-  const b = crypto.createHash("sha256").update(process.env.ADMIN_PASSWORD).digest();
-  return crypto.timingSafeEqual(a, b);
+// The admin username: ADMIN_USERNAME, or "admin" when it is not set.
+// Not case-sensitive, so "Admin" on a phone keyboard still works.
+export function adminUsername() {
+  return (process.env.ADMIN_USERNAME || "").trim().toLowerCase() || "admin";
+}
+
+const sameText = (x, y) =>
+  crypto.timingSafeEqual(
+    crypto.createHash("sha256").update(x).digest(),
+    crypto.createHash("sha256").update(y).digest()
+  );
+
+// Both are always compared (in constant time), so the answer does not show
+// whether it was the username or the password that was wrong.
+export function adminLoginMatches(username, password) {
+  if (!adminConfigured() || typeof username !== "string" || typeof password !== "string") return false;
+  const userOk = sameText(username.trim().toLowerCase(), adminUsername());
+  const passOk = sameText(password, process.env.ADMIN_PASSWORD);
+  return userOk && passOk;
 }
 
 export async function startAdminSession() {
