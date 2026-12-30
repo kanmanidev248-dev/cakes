@@ -24,20 +24,33 @@ export default async function OrderReceivedPage({ params, searchParams }) {
   const { brand: BRAND } = await getSiteData();
   const c = order.customer;
   const awaitingPayment = order.paymentMethod === "razorpay" && order.paymentStatus !== "paid";
+  const callUs = BRAND.phones.map((p) => p.display).join(" / ");
+  const heading =
+    order.status === "cancelled"
+      ? { eyebrow: "Order cancelled", title: ["Order", "cancelled"], text: `This order has been cancelled. Questions? Call us on ${callUs}.` }
+      : order.status === "completed"
+        ? { eyebrow: "Order complete", title: ["Thank", "you!"], text: "Your order is complete. We hope you enjoyed your cake!" }
+        : awaitingPayment
+          ? { eyebrow: "Order received", title: ["Thank", "you!"], text: "Your order is waiting for payment." }
+          : {
+              eyebrow: "Order received",
+              title: ["Thank", "you!"],
+              text: `Thank you. Your order has been received. A confirmation has been sent to ${c.email}.`,
+            };
 
   return (
     <>
       <section className="hero" style={{ paddingBottom: "2.2rem" }}>
         <PinkGlazeDrip compact />
         <div className="container" style={{ textAlign: "center", paddingTop: "0.75rem" }}>
-          <span className="eyebrow">Order received</span>
+          {/* The same page is the customer's order tracking page (linked from
+              every email), so its heading follows the order's current status */}
+          <span className="eyebrow">{heading.eyebrow}</span>
           <h1 className="section-title" style={{ fontSize: "clamp(2.2rem, 4.4vw, 3.5rem)" }}>
-            Thank <em>you!</em>
+            {heading.title[0]} <em>{heading.title[1]}</em>
           </h1>
           <p className="section-sub order-thanks" style={{ marginInline: "auto" }}>
-            {awaitingPayment
-              ? "Your order is waiting for payment."
-              : `Thank you. Your order has been received. A confirmation has been sent to ${c.email}.`}
+            {heading.text}
           </p>
         </div>
       </section>

@@ -1,6 +1,7 @@
 import { json, route } from "../../../../../lib/server/api";
 import { HttpError, isAdmin, readJson } from "../../../../../lib/server/auth";
-import { ORDER_STATUSES } from "../../../../../lib/server/orders";
+import { siteUrl } from "../../../../../lib/server/mail";
+import { ORDER_STATUSES, sendStatusEmail } from "../../../../../lib/server/orders";
 import { store } from "../../../../../lib/server/store";
 
 export const runtime = "nodejs";
@@ -19,5 +20,17 @@ export const POST = route(async (request, { params }) => {
     if (body.status === "cancelled") await store.releaseCoupon(order.couponCode);
     else if (order.status === "cancelled") await store.claimCoupon(order.couponCode, { ignoreLimit: true });
   }
-  return json({ order: updated });
+  // The customer gets an email whenever the status really changes.
+  // emailed: "sent" | "not-set-up" (no RESEND_API_KEY) | "failed" | null (no change)
+  let emailed = null;
+  if (order.status !== body.status) {
+    try {
+      const sent = await sendStatusEmail(updated, `${siteUrl(request)}/checkout/order-received/${order.id}?key=${key}`);
+      emailed = sent ? "sent" : process.env.RESEND_API_KEY ? "failed" : "not-set-up";
+    } catch (err) {
+      console.error("[mail] status email failed", err);
+      emailed = "failed";
+    }
+  }
+  return json({ order: updated, emailed });
 });

@@ -16,15 +16,17 @@ export default function OrdersTab({ initialSearch = "", onAuthLost }) {
   const [note, setNote] = useState("");
 
   // A status change updates the row; when the list is filtered to one status
-  // and the order no longer matches, it leaves the list (with a short note)
-  const updated = (u) => {
-    if (filter && u.status !== filter) {
-      setOrders((list) => list.filter((x) => x.id !== u.id));
-      setNote(`Order #${u.number} is now ${ORDER_STATUS_LABELS[u.status]}, so it has left this list.`);
-    } else {
-      setOrders((list) => list.map((x) => (x.id === u.id ? u : x)));
-      setNote("");
-    }
+  // and the order no longer matches, it leaves the list. A short note says
+  // what happened and whether the customer was emailed about it.
+  const updated = (u, emailed) => {
+    const leaves = filter && u.status !== filter;
+    setOrders((list) => (leaves ? list.filter((x) => x.id !== u.id) : list.map((x) => (x.id === u.id ? u : x))));
+    const mail = {
+      sent: ` ${u.customer.firstName} was emailed at ${u.customer.email}.`,
+      "not-set-up": " The customer was not emailed: email is not set up yet (RESEND_API_KEY).",
+      failed: " The email to the customer could not be sent.",
+    }[emailed] || "";
+    setNote(emailed || leaves ? `Order #${u.number} is now ${ORDER_STATUS_LABELS[u.status]}${leaves ? ", so it has left this list" : ""}.${mail}` : "");
   };
 
   const load = async (status = filter) => {

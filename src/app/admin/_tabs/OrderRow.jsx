@@ -20,7 +20,7 @@ export default function OrderRow({ order, onChange, onAuthLost = () => {} }) {
     const { ok, status: code, data } = await postJson(`/api/admin/orders/${order.id}`, { status });
     setBusy(false);
     if (code === 401) return onAuthLost(); // signed out: back to the login page
-    if (ok) onChange(data.order);
+    if (ok) onChange(data.order, data.emailed);
     else alert(data.error);
   };
 

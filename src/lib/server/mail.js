@@ -34,6 +34,14 @@ export async function sendMail({ to, subject, text, replyTo }) {
   }
 }
 
+// The shop's public address without a request (robots.txt, sitemap.xml):
+// SITE_URL, else Vercel's production domain, else callforcake.com
+export function publicSiteUrl() {
+  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, "");
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  return "https://callforcake.com";
+}
+
 // Address used in links inside emails. In production it never comes from the
 // request's Host header (which a stranger could fake to point a password-reset
 // link at another website): it is SITE_URL, or Vercel's production domain.

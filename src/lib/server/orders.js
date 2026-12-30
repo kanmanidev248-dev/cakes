@@ -124,6 +124,39 @@ function orderText(order) {
     .join("\n");
 }
 
+// What the customer is told when the shop changes the order's status
+const STATUS_EMAILS = {
+  processing: {
+    subject: (n) => `Your Call For Cake order #${n} is being prepared`,
+    text: "Good news: we are now preparing your order.",
+  },
+  completed: {
+    subject: (n) => `Your Call For Cake order #${n} is complete`,
+    text: "Your order is complete. Thank you for ordering with us, we hope you enjoy your cake!",
+  },
+  cancelled: {
+    subject: (n) => `Your Call For Cake order #${n} has been cancelled`,
+    text: "Your order has been cancelled. If you did not ask for this, or you have already paid, please call us and we will sort it out.",
+  },
+  "pending-payment": {
+    subject: (n) => `Your Call For Cake order #${n} is waiting for payment`,
+    text: "Your order is waiting for payment. Please call us if you need help paying.",
+  },
+};
+
+// Tells the customer their order's status changed. Resolves to true when the
+// email was sent, false when it could not be (e.g. email not set up).
+export async function sendStatusEmail(order, orderUrl) {
+  const t = STATUS_EMAILS[order.status];
+  if (!t || !order.customer?.email) return false;
+  const { brand } = await getSiteData();
+  return sendMail({
+    to: order.customer.email,
+    subject: t.subject(order.number),
+    text: `Hello ${order.customer.firstName},\n\n${t.text}\n\nOrder status: ${STATUS_LABELS[order.status]}\n\n${orderText(order)}\n\nView your order: ${orderUrl}\n\nQuestions? Call ${brand.phones.map((p) => p.display).join(" / ")} or email ${brand.email}.\n\n${BRAND.name} – ${BRAND.tagline}`,
+  });
+}
+
 // Confirmation to the customer + new-order alert to the shop
 export async function sendOrderEmails(order, orderUrl) {
   const body = orderText(order);
