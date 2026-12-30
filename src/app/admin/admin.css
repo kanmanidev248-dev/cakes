@@ -84,6 +84,8 @@
   position: sticky; top: 0; z-index: 40;
   display: flex; align-items: center; gap: 0.9rem;
   padding: 0.8rem clamp(1rem, 3vw, 2rem);
+  /* on very wide screens, line the title up with the centred page below */
+  padding-inline: max(clamp(1rem, 3vw, 2rem), calc((100% - 1600px) / 2 + clamp(1rem, 3vw, 2rem)));
   background: rgba(255, 246, 249, 0.92);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line-soft);
@@ -99,7 +101,9 @@
 }
 .admin-menu-btn:hover { color: var(--berry); border-color: var(--berry); }
 .admin-menu-btn:focus-visible { outline: 2px solid var(--berry); outline-offset: 2px; }
-.admin-content { padding: clamp(1rem, 2.5vw, 1.6rem) clamp(1rem, 3vw, 2rem) 3rem; max-width: 1320px; }
+/* up to 1600px wide and centred, so big monitors are not left with an empty
+   strip on the right */
+.admin-content { padding: clamp(1rem, 2.5vw, 1.6rem) clamp(1rem, 3vw, 2rem) 3rem; max-width: 1600px; margin-inline: auto; }
 .admin-backdrop { display: none; }
 
 /* Computer: the menu button slides the menu away to the left */
