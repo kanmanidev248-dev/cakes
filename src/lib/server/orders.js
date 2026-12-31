@@ -64,7 +64,7 @@ export function validateCustomer(input) {
     email: cleanEmail(input?.email),
     address: str(input?.address, 300),
     city: str(input?.city, 60) || BRAND.city,
-    pincode: str(input?.pincode, 6),
+    pincode: str(input?.pincode, 12), // not cut to 6, so a 7-digit PIN is refused rather than shortened
   };
   const errors = {};
   if (!c.firstName) errors.firstName = "First name is required.";

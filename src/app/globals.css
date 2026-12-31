@@ -1885,6 +1885,9 @@ footer[id] {
   transition: background 180ms ease;
 }
 .mini-qty button:hover { background: #fff; }
+/* at the 20-cake limit the + button is greyed out */
+.qty-stepper button:disabled,
+.mini-qty button:disabled { opacity: 0.35; cursor: not-allowed; background: transparent; }
 .mini-qty span { min-width: 18px; text-align: center; }
 .remove-btn { padding: 0.45rem 0.2rem; }
 

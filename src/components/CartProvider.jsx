@@ -11,6 +11,11 @@ import PasswordInput from "./PasswordInput";
 
 const CartContext = createContext(null);
 
+// The most of one cake per order line; the checkout refuses more (orders.js MAX_QTY)
+const MAX_QTY = 20;
+const QTY_LIMIT_MSG = `You can order up to ${MAX_QTY} of one cake online. For more, please call us.`;
+const safeQty = (q) => Math.min(MAX_QTY, Math.max(1, Math.floor(Number(q)) || 1));
+
 // Cart lines priced from the current menu; cakes or options that no longer
 // exist are dropped, so the cart always shows what will be charged.
 function priceLines(lines, products) {
@@ -19,7 +24,7 @@ function priceLines(lines, products) {
     if (!product) return [];
     const opts = getVariantOptions(product);
     if (!opts.weights.includes(line.weight) || !opts.seconds.includes(line.second)) return [];
-    return [{ ...line, name: product.name, image: product.image, price: getVariantPrice(product, line.weight, line.second) }];
+    return [{ ...line, qty: safeQty(line.qty), name: product.name, image: product.image, price: getVariantPrice(product, line.weight, line.second) }];
   });
 }
 
@@ -308,11 +313,13 @@ export default function CartProvider({ children, site: siteFromServer }) {
     const price = getVariantPrice(modalProduct, modalWeight, modalSecond);
     const message = modalMessage.trim();
     const key = `${modalProduct.id}|${modalWeight}|${modalSecond}|${message}`;
+    const already = cart.find((i) => i.key === key);
+    const capped = already && already.qty + modalQty > MAX_QTY;
 
     setCart((prev) => {
       const existing = prev.find((i) => i.key === key);
       if (existing) {
-        return prev.map((i) => (i.key === key ? { ...i, qty: i.qty + modalQty } : i));
+        return prev.map((i) => (i.key === key ? { ...i, qty: Math.min(MAX_QTY, i.qty + modalQty) } : i));
       }
       return [
         ...prev,
@@ -330,7 +337,7 @@ export default function CartProvider({ children, site: siteFromServer }) {
       ];
     });
 
-    showToast(`Added ${modalProduct.name} (${modalWeight})`);
+    showToast(capped ? QTY_LIMIT_MSG : `Added ${modalProduct.name} (${modalWeight})`);
     setModalProduct(null);
     setCartOpen(true);
   };
@@ -738,7 +745,14 @@ export default function CartProvider({ children, site: siteFromServer }) {
                   <div className="qty-stepper">
                     <button type="button" onClick={() => setModalQty((q) => Math.max(1, q - 1))}>−</button>
                     <span>{modalQty}</span>
-                    <button type="button" onClick={() => setModalQty((q) => q + 1)}>+</button>
+                    <button
+                      type="button"
+                      disabled={modalQty >= MAX_QTY}
+                      title={modalQty >= MAX_QTY ? QTY_LIMIT_MSG : undefined}
+                      onClick={() => setModalQty((q) => Math.min(MAX_QTY, q + 1))}
+                    >
+                      +
+                    </button>
                   </div>
                   <button type="button" className="btn btn-berry" style={{ flex: 1 }} onClick={addToCart}>
                     Add to cart · {formatINR(modalTotal)}
@@ -856,9 +870,11 @@ export default function CartProvider({ children, site: siteFromServer }) {
                       <button
                         type="button"
                         aria-label={`Increase quantity of ${item.name}`}
+                        disabled={item.qty >= MAX_QTY}
+                        title={item.qty >= MAX_QTY ? QTY_LIMIT_MSG : undefined}
                         onClick={() =>
                           setCart((prev) =>
-                            prev.map((it, i) => (i === idx ? { ...it, qty: it.qty + 1 } : it))
+                            prev.map((it, i) => (i === idx ? { ...it, qty: Math.min(MAX_QTY, it.qty + 1) } : it))
                           )
                         }
                       >
