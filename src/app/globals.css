@@ -3129,6 +3129,21 @@ main p.order-thanks { text-align: center; overflow-wrap: anywhere; }
 .cake-price-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; margin-bottom: 0.3rem; }
 .cake-flags { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; }
 .cake-form-actions { display: flex; flex-wrap: wrap; gap: 0.7rem 1rem; align-items: center; }
+/* Description: grows with the text (4 to about 9 lines), only up-and-down resizing */
+textarea.cake-desc {
+  min-height: 7.2rem; max-height: 15rem; resize: vertical;
+  field-sizing: content; line-height: 1.55;
+}
+.field-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 0.4rem 1rem; }
+.char-count { font-size: 0.76rem; color: var(--cocoa-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.char-count.is-over { color: var(--berry-dark); font-weight: 700; }
+/* Name, description and the choices beside the photo: when that column is
+   narrow (small laptops), Category and Flavour stack instead of being cut off */
+.cake-fields { container: cakefields / inline-size; min-width: 0; }
+@container cakefields (max-width: 520px) {
+  .cake-fields .form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.cake-price-grid .field-error { font-size: 0.72rem; }
 .settings-form .checkout-card { display: grid; gap: 0.9rem; }
 .settings-form .muted { margin: -0.4rem 0 0; font-size: 0.84rem; }
 .outlet-list { display: grid; gap: 1rem; }

@@ -3,19 +3,26 @@
 import { useEffect, useState } from "react";
 import { formatINR, ORDER_STATUS_LABELS, getJson } from "../../../lib/client";
 import { when } from "./OrderRow";
+import { useLive } from "../../../lib/useLive";
 
 export default function DashboardTab({ onAuthLost, openOrders }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
 
+  const load = async () => {
+    const { ok, status, data: d } = await getJson("/api/admin/dashboard");
+    if (status === 401) return onAuthLost();
+    if (ok) {
+      setData(d);
+      setError("");
+    } else if (!data) setError(d.error || "Could not load the dashboard.");
+  };
   useEffect(() => {
-    getJson("/api/admin/dashboard").then(({ ok, status, data: d }) => {
-      if (status === 401) return onAuthLost();
-      if (ok) setData(d);
-      else setError(d.error || "Could not load the dashboard.");
-    });
+    load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Sales, orders to prepare and the latest orders keep themselves current
+  useLive(load, 30000);
 
   if (error) return <p className="form-error" role="alert">{error}</p>;
   if (!data) return <p className="muted">Loading…</p>;

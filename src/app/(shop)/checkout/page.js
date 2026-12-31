@@ -52,7 +52,8 @@ export default function CheckoutPage() {
   }, []);
 
   const cartLines = () => cart.map(({ id, weight, second, qty, message }) => ({ id, weight, second, qty, message }));
-  const cartKey = cart.map((i) => `${i.id}|${i.weight}|${i.second}|${i.qty}`).join(",");
+  // includes the price, so a coupon is worked out again when prices change
+  const cartKey = cart.map((i) => `${i.id}|${i.weight}|${i.second}|${i.qty}|${i.price}`).join(",");
 
   const applyCoupon = async (code) => {
     if (!code.trim() || couponBusy) return;
@@ -178,9 +179,18 @@ export default function CheckoutPage() {
       couponCode: coupon?.code || "",
       replaceOrder: replaceOrder.current,
       items: cartLines(),
+      expectedSubtotal: cartSubtotal,
     });
     setBusy(false);
     if (ok) replaceOrder.current = null;
+    // A price changed while the customer was ordering: show the new prices
+    // and let them check the total before ordering again
+    if (data.priceChanged) {
+      router.refresh();
+      setMessage("Some prices changed while you were ordering. Your cart now shows the new prices: please check the total and place the order again.");
+      document.querySelector(".checkout-summary, .summary-row.total")?.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
     if (!ok && data.fields?.couponCode) {
       setCoupon(null);
       setCouponNotice("");

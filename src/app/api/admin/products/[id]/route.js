@@ -37,7 +37,8 @@ export const POST = route(async (request, { params }) => {
   } else if (typeof body.hidden === "boolean" && Object.keys(body).length === 1) {
     await store.saveProductRow(id, { ...pick(current), ...keep, hidden: body.hidden });
   } else {
-    const { product, errors } = validateProduct(body);
+    const others = products.filter((p) => p.id !== id).map((p) => p.name);
+    const { product, errors } = validateProduct(body, others);
     if (Object.keys(errors).length) return json({ error: "Please check the highlighted fields.", fields: errors }, 400);
     await store.saveProductRow(id, { ...product, ...keep });
   }

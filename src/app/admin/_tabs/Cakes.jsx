@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatINR, getJson, postJson } from "../../../lib/client";
-import { CATEGORY_CHOICES, FLAVOUR_CHOICES, OPTION_CHOICES, priceKeys } from "../../../lib/catalog";
+import { charCount, focusFirstError, formatINR, getJson, postJson } from "../../../lib/client";
+import { CATEGORY_CHOICES, DESCRIPTION_MAX, FLAVOUR_CHOICES, NAME_MAX, OPTION_CHOICES, priceKeys } from "../../../lib/catalog";
 import { getVariantPrice } from "../../../lib/data";
+import { useLive } from "../../../lib/useLive";
 
 const label = (choices, v) => choices.find(([k]) => k === v)?.[1] || v;
 const EMPTY = {
@@ -84,6 +85,7 @@ function CakeForm({ cake, onDone, onAuthLost }) {
 
   const save = async (e) => {
     e.preventDefault();
+    const formEl = e.currentTarget;
     setBusy(true);
     setMessage("");
     const prices = Object.fromEntries(keys.map((k) => [k, Number(form.prices[k])]));
@@ -93,6 +95,7 @@ function CakeForm({ cake, onDone, onAuthLost }) {
     if (!ok) {
       setErrors(data.fields || {});
       setMessage(data.error);
+      focusFirstError(formEl);
       return;
     }
     onDone(isNew ? `"${form.name}" was added to the shop.` : `"${form.name}" was saved. The shop shows the change now.`);
@@ -109,6 +112,7 @@ function CakeForm({ cake, onDone, onAuthLost }) {
   };
 
   const err = (k) => errors[k] && <span className="field-error">{errors[k]}</span>;
+  const desc = charCount(form.description, DESCRIPTION_MAX);
 
   return (
     <form className="bento-card checkout-card cake-form" onSubmit={save} noValidate>
@@ -132,15 +136,19 @@ function CakeForm({ cake, onDone, onAuthLost }) {
           {err("image")}
         </div>
 
-        <div className="form-grid">
+        <div className="cake-fields"><div className="form-grid">
           <div className={`field span-2${errors.name ? " has-error" : ""}`}>
             <label htmlFor="ck-name">Cake name</label>
-            <input id="ck-name" className="pm-input" value={form.name} maxLength={80} onChange={(e) => set("name", e.target.value)} />
+            <input id="ck-name" className="pm-input" value={form.name} maxLength={NAME_MAX} autoComplete="off" onChange={(e) => set("name", e.target.value)} />
             {err("name")}
           </div>
           <div className={`field span-2${errors.description ? " has-error" : ""}`}>
             <label htmlFor="ck-desc">Description</label>
-            <textarea id="ck-desc" className="pm-input" rows={3} maxLength={600} value={form.description} onChange={(e) => set("description", e.target.value)} />
+            <textarea id="ck-desc" className="pm-input cake-desc" rows={4} value={form.description} aria-describedby="ck-desc-hint ck-desc-count" onChange={(e) => set("description", e.target.value)} />
+            <div className="field-foot">
+              <span id="ck-desc-hint" className="field-hint">The cake card shows the first 3 lines; customers see it all when they open the cake.</span>
+              <span id="ck-desc-count" className={`char-count${desc.over ? " is-over" : ""}`} aria-live="polite">{desc.text}</span>
+            </div>
             {err("description")}
           </div>
           <div className={`field${errors.category ? " has-error" : ""}`}>
@@ -161,18 +169,19 @@ function CakeForm({ cake, onDone, onAuthLost }) {
               {OPTION_CHOICES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </div>
-        </div>
+        </div></div>
       </div>
 
       <fieldset className={`cake-prices${errors.prices ? " has-error" : ""}`}>
         <legend>Prices (₹)</legend>
         <div className="cake-price-grid">
           {keys.map((k) => (
-            <div className="field" key={k}>
+            <div className={`field${errors[`prices.${k}`] ? " has-error" : ""}`} key={k}>
               <label htmlFor={`ck-p-${k}`}>{k.replace("|", " · ")}</label>
-              <input id={`ck-p-${k}`} className="pm-input" type="number" min="1" inputMode="numeric"
+              <input id={`ck-p-${k}`} className="pm-input" type="number" min="1" max="100000" step="1" inputMode="numeric"
                 value={form.prices[k] ?? ""}
-                onChange={(e) => { setForm((f) => ({ ...f, prices: { ...f.prices, [k]: e.target.value } })); setErrors((x) => ({ ...x, prices: undefined })); }} />
+                onChange={(e) => { setForm((f) => ({ ...f, prices: { ...f.prices, [k]: e.target.value } })); setErrors((x) => ({ ...x, prices: undefined, [`prices.${k}`]: undefined })); }} />
+              {err(`prices.${k}`)}
             </div>
           ))}
         </div>
@@ -224,6 +233,13 @@ export default function CakesTab({ onAuthLost }) {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Changes made on another computer show up here too. The edit form keeps
+  // its own copy, so what you are typing is never replaced.
+  useLive(async () => {
+    const { ok, status, data } = await getJson("/api/admin/products");
+    if (status === 401) return onAuthLost();
+    if (ok) setProducts(data.products);
+  }, 60000);
 
   const toggleHidden = async (p) => {
     const { ok, status, data } = await postJson(`/api/admin/products/${p.id}`, { hidden: !p.hidden });

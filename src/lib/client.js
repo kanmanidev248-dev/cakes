@@ -59,3 +59,20 @@ export function loadRazorpay() {
   }
   return razorpayScript;
 }
+
+// After a form is refused: bring the first box with a problem into view and
+// put the cursor in it, so a mistake far up a long form is not missed.
+export function focusFirstError(form) {
+  requestAnimationFrame(() => {
+    const box = form?.querySelector(".has-error input:not([type=hidden]):not([type=file]), .has-error textarea, .has-error select");
+    if (!box) return;
+    box.scrollIntoView({ block: "center", behavior: "smooth" });
+    box.focus({ preventScroll: true });
+  });
+}
+
+// "84 / 300" under a text box, turning red when the text is too long
+export function charCount(value, max) {
+  const n = String(value || "").trim().length;
+  return { text: `${n} / ${max}`, over: n > max };
+}

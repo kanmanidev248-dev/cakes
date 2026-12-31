@@ -4,9 +4,23 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { getVariantOptions, getVariantPrice } from "../lib/data";
-import { formatINR } from "../lib/client";
+import { formatINR, getJson } from "../lib/client";
+import { useLive } from "../lib/useLive";
+import { useTypedEntry } from "../lib/useTypedEntry";
 
 const CartContext = createContext(null);
+
+// Cart lines priced from the current menu; cakes or options that no longer
+// exist are dropped, so the cart always shows what will be charged.
+function priceLines(lines, products) {
+  return (Array.isArray(lines) ? lines : []).flatMap((line) => {
+    const product = products.find((p) => p.id === line?.id);
+    if (!product) return [];
+    const opts = getVariantOptions(product);
+    if (!opts.weights.includes(line.weight) || !opts.seconds.includes(line.second)) return [];
+    return [{ ...line, name: product.name, image: product.image, price: getVariantPrice(product, line.weight, line.second) }];
+  });
+}
 
 export function useCart() {
   const ctx = useContext(CartContext);
@@ -63,7 +77,11 @@ function TabIcon({ name }) {
 
 // site: the live cakes and settings (built-in ones plus admin changes),
 // loaded on the server by the root layout.
-export default function CartProvider({ children, site }) {
+export default function CartProvider({ children, site: siteFromServer }) {
+  // Live updates: newer cakes and settings loaded while the page is open
+  // replace the ones the page was drawn with (see the check further down)
+  const [liveSite, setLiveSite] = useState(null);
+  const site = liveSite || siteFromServer;
   const { products: PRODUCTS, brand: BRAND, branches: BRANCHES } = site;
   const ANNOUNCEMENT = BRAND.announcement;
   const pathname = usePathname();
@@ -93,20 +111,12 @@ export default function CartProvider({ children, site }) {
   const [login, setLogin] = useState({ email: "", password: "", remember: true });
   const [loginError, setLoginError] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
+  const loginEntry = useTypedEntry(); // the login pop-up starts empty
 
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("cfc_cart_v1") || "[]");
-      // Re-price saved lines from the current menu, and drop any cake or
-      // option that no longer exists, so checkout shows what will be charged.
-      const fresh = (Array.isArray(saved) ? saved : []).flatMap((line) => {
-        const product = PRODUCTS.find((p) => p.id === line?.id);
-        if (!product) return [];
-        const opts = getVariantOptions(product);
-        if (!opts.weights.includes(line.weight) || !opts.seconds.includes(line.second)) return [];
-        return [{ ...line, name: product.name, image: product.image, price: getVariantPrice(product, line.weight, line.second) }];
-      });
-      setCart(fresh);
+      setCart(priceLines(saved, PRODUCTS));
     } catch {
       // ignore
     }
@@ -160,6 +170,41 @@ export default function CartProvider({ children, site }) {
       setLoginBusy(false);
     }
   };
+
+  // Live updates: every 30 seconds (and on coming back to the tab) ask whether
+  // the cakes or settings changed in the admin page; if so, load the new ones
+  // and show them at once. The cart, open pop-ups and typed text are kept.
+  useLive(async () => {
+    const { ok, data } = await getJson("/api/site-version");
+    if (!ok || !data.version || data.version === site.version) return;
+    const fresh = await getJson("/api/site");
+    if (fresh.ok && fresh.data.products) setLiveSite(fresh.data);
+  }, 30000);
+
+  // When the menu changes while someone is shopping, re-price their cart and
+  // tell them, so the total they see is always what they will pay.
+  const shownProducts = useRef(PRODUCTS);
+  useEffect(() => {
+    if (shownProducts.current === PRODUCTS) return;
+    shownProducts.current = PRODUCTS;
+    if (!cartReady) return;
+    setCart((prev) => {
+      const fresh = priceLines(prev, PRODUCTS);
+      const key = (list) => JSON.stringify(list.map((l) => [l.key, l.price, l.name]));
+      if (key(fresh) !== key(prev)) {
+        setTimeout(() =>
+          showToast(fresh.length < prev.length ? "A cake in your cart is no longer available, so it was removed." : "Prices in your cart were updated.")
+        );
+      }
+      return fresh;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [PRODUCTS, cartReady]);
+
+  // An outlet removed in the admin page: choose the first one instead
+  useEffect(() => {
+    if (!BRANCHES.some((b) => b.name === fulfillmentBranch)) setFulfillmentBranch(BRANCHES[0].name);
+  }, [BRANCHES, fulfillmentBranch]);
 
   // Save the cart, but only after the saved one has been read back in;
   // otherwise the empty starting cart would overwrite it on page load.
@@ -720,13 +765,14 @@ export default function CartProvider({ children, site }) {
           <p style={{ fontSize: "0.88rem", color: "var(--cocoa-soft)", marginBottom: "1.2rem" }}>
             Log in to view your orders and check out faster.
           </p>
-          <form style={{ display: "grid", gap: "0.8rem" }} onSubmit={submitLogin}>
+          <form style={{ display: "grid", gap: "0.8rem" }} onSubmit={submitLogin} {...loginEntry.form}>
             <input
               type="email"
               className="pm-input"
               placeholder="Email address"
-              autoComplete="email"
+              autoComplete="username"
               aria-label="Email address"
+              readOnly={loginEntry.locked}
               required
               value={login.email}
               onChange={(e) => setLogin((l) => ({ ...l, email: e.target.value }))}
@@ -737,6 +783,7 @@ export default function CartProvider({ children, site }) {
               placeholder="Password"
               autoComplete="current-password"
               aria-label="Password"
+              readOnly={loginEntry.locked}
               required
               value={login.password}
               onChange={(e) => setLogin((l) => ({ ...l, password: e.target.value }))}

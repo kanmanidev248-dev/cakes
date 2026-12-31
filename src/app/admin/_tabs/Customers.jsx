@@ -2,20 +2,27 @@
 
 import { useEffect, useState } from "react";
 import { formatINR, formatDate, getJson } from "../../../lib/client";
+import { useLive } from "../../../lib/useLive";
 
 export default function CustomersTab({ onAuthLost, openOrders }) {
   const [customers, setCustomers] = useState(null);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
 
+  const load = async () => {
+    const { ok, status, data } = await getJson("/api/admin/customers");
+    if (status === 401) return onAuthLost();
+    if (ok) {
+      setCustomers(data.customers);
+      setError("");
+    } else if (!customers) setError(data.error || "Could not load customers.");
+  };
   useEffect(() => {
-    getJson("/api/admin/customers").then(({ ok, status, data }) => {
-      if (status === 401) return onAuthLost();
-      if (ok) setCustomers(data.customers);
-      else setError(data.error || "Could not load customers.");
-    });
+    load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // New sign-ups and order totals keep themselves current
+  useLive(load, 60000);
 
   if (error) return <p className="form-error" role="alert">{error}</p>;
   if (!customers) return <p className="muted">Loading…</p>;

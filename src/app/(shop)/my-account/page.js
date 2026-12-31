@@ -5,9 +5,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { formatINR, useCart } from "../../../components/CartProvider";
 import { ORDER_STATUS_LABELS, formatDate, getJson, postJson } from "../../../lib/client";
+import { useLive } from "../../../lib/useLive";
+import { useTypedEntry } from "../../../lib/useTypedEntry";
 
 function LoginForm() {
   const { setUser, showToast } = useCart();
+  const entry = useTypedEntry(); // starts empty: the browser fills nothing by itself
   const [f, setF] = useState({ email: "", password: "", remember: true });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -24,15 +27,15 @@ function LoginForm() {
   };
 
   return (
-    <form className="bento-card checkout-card account-form" onSubmit={submit}>
+    <form className="bento-card checkout-card account-form" onSubmit={submit} {...entry.form}>
       <h2 className="checkout-heading">Login</h2>
       <div className="field">
         <label htmlFor="li-email">Username or email address <span className="req">*</span></label>
-        <input id="li-email" type="email" className="pm-input" autoComplete="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
+        <input id="li-email" type="email" className="pm-input" autoComplete="username" readOnly={entry.locked} required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
       </div>
       <div className="field">
         <label htmlFor="li-password">Password <span className="req">*</span></label>
-        <input id="li-password" type="password" className="pm-input" autoComplete="current-password" required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+        <input id="li-password" type="password" className="pm-input" autoComplete="current-password" readOnly={entry.locked} required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
       </div>
       <label className="check-row">
         <input type="checkbox" checked={f.remember} onChange={(e) => setF({ ...f, remember: e.target.checked })} />
@@ -100,9 +103,19 @@ function RegisterForm({ highlight }) {
 function Orders() {
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState("");
+  const load = async () => {
+    const { ok, data } = await getJson("/api/account/orders");
+    if (ok) {
+      setOrders(data.orders);
+      setError("");
+    } else if (!orders) setError(data.error); // a failed re-check keeps the list shown
+  };
   useEffect(() => {
-    getJson("/api/account/orders").then(({ ok, data }) => (ok ? setOrders(data.orders) : setError(data.error)));
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Order statuses change as the shop works on them: keep them current
+  useLive(load, 30000);
 
   if (error) return <p className="form-error">{error}</p>;
   if (!orders) return <p className="muted">Loading your orders…</p>;
@@ -138,6 +151,7 @@ function Orders() {
 function AccountDetails() {
   const { user, setUser, showToast } = useCart();
   const [f, setF] = useState({ name: user.name || "", phone: user.phone || "", currentPassword: "", newPassword: "" });
+  const entry = useTypedEntry(); // "Current password" starts empty
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -154,7 +168,7 @@ function AccountDetails() {
   };
 
   return (
-    <form className="account-form" onSubmit={submit}>
+    <form className="account-form" onSubmit={submit} {...entry.form}>
       <div className="form-grid">
         <div className="field">
           <label htmlFor="ad-name">Name <span className="req">*</span></label>
@@ -174,7 +188,7 @@ function AccountDetails() {
         <div className="form-grid">
           <div className="field">
             <label htmlFor="ad-cur">Current password <span className="opt">(leave blank to leave unchanged)</span></label>
-            <input id="ad-cur" type="password" className="pm-input" autoComplete="current-password" value={f.currentPassword} onChange={(e) => setF({ ...f, currentPassword: e.target.value })} />
+            <input id="ad-cur" type="password" className="pm-input" autoComplete="current-password" readOnly={entry.locked} value={f.currentPassword} onChange={(e) => setF({ ...f, currentPassword: e.target.value })} />
           </div>
           <div className="field">
             <label htmlFor="ad-new">New password <span className="opt">(leave blank to leave unchanged)</span></label>

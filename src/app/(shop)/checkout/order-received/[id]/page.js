@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import LiveRefresh from "../../../../../components/LiveRefresh";
 import PinkGlazeDrip from "../../../../../components/PinkGlazeDrip";
 import { getSiteData } from "../../../../../lib/server/site";
 import { orderKeyMatches, PAYMENT_LABELS, STATUS_LABELS } from "../../../../../lib/server/orders";
@@ -40,6 +41,8 @@ export default async function OrderReceivedPage({ params, searchParams }) {
 
   return (
     <>
+      {/* the customer's tracking page: the status updates while it is open */}
+      <LiveRefresh every={30000} />
       <section className="hero" style={{ paddingBottom: "2.2rem" }}>
         <PinkGlazeDrip compact />
         <div className="container" style={{ textAlign: "center", paddingTop: "0.75rem" }}>

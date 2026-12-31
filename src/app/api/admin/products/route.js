@@ -17,10 +17,10 @@ export const GET = route(async () => {
 // Add a new cake
 export const POST = route(async (request) => {
   if (!(await isAdmin())) throw new HttpError(401, "Please log in.");
-  const { product, errors } = validateProduct(await readJson(request));
+  const { products } = await readSiteData();
+  const { product, errors } = validateProduct(await readJson(request), products.map((p) => p.name));
   if (Object.keys(errors).length) return json({ error: "Please check the highlighted fields.", fields: errors }, 400);
 
-  const { products } = await readSiteData();
   const base = slugify(product.name) || "cake";
   let id = base;
   for (let n = 2; products.some((p) => p.id === id); n++) id = `${base}-${n}`;

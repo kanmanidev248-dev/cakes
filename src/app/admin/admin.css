@@ -241,9 +241,19 @@
 .admin-shell .btn-soft { border: 1px solid rgba(207, 47, 101, 0.22); background: var(--bg-blush); box-shadow: none; }
 .admin-shell .btn-soft:hover { border-color: var(--berry); color: var(--berry); }
 
-/* Cake prices: a label like "500 gm · Eggless" can wrap on a small phone;
-   keep the price boxes in each row level anyway */
+/* Cake prices: a label like "500 gm · Without icing" can wrap on a small
+   phone, and only some boxes may show "Enter a price." under them. Each price's
+   label, box and message share three rows with the rest of its line, so the
+   boxes in a line stay level either way. */
 .admin-shell .cake-price-grid { align-items: end; }
+@supports (grid-template-rows: subgrid) {
+  .admin-shell .cake-price-grid { align-items: stretch; row-gap: 0; }
+  .admin-shell .cake-price-grid > .field {
+    grid-row: span 3; grid-template-rows: subgrid; row-gap: 0.35rem;
+    align-content: stretch; margin-bottom: 0.8rem;
+  }
+  .admin-shell .cake-price-grid > .field > label { align-self: end; }
+}
 
 /* Dashboard "Latest orders": order numbers get one width, so the names
    beside them line up */
@@ -263,3 +273,14 @@
 @media (max-height: 400px) {
   .admin-side-brand { display: none; }
 }
+
+/* Live updates: the number of orders to prepare beside "Orders" in the menu,
+   and the "Updates by itself · last checked" line on the Orders page */
+.admin-nav-count {
+  margin-left: auto; min-width: 1.6rem; height: 1.6rem; padding: 0 0.45rem;
+  display: inline-grid; place-items: center; border-radius: 999px;
+  background: var(--berry); color: #fff; font-size: 0.74rem; font-weight: 700;
+  font-variant-numeric: tabular-nums; line-height: 1;
+}
+.admin-nav-item.active .admin-nav-count { background: #fff; color: var(--berry-dark); }
+.admin-live { margin: -0.35rem 0 0; font-size: 0.76rem; }

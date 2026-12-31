@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatINR, getJson, postJson } from "../../../lib/client";
+import { focusFirstError, formatINR, getJson, postJson } from "../../../lib/client";
+import { useLive } from "../../../lib/useLive";
 
 const COUPON_TYPES = { percent: "Percentage discount", fixed: "Fixed cart discount" };
 const NEW_COUPON = { code: "", type: "percent", amount: "", minSpend: "", usageLimit: "", expiresOn: "" };
@@ -31,7 +32,14 @@ export default function CouponsTab({ onAuthLost = () => {} }) {
   };
   useEffect(() => {
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // "Used" counts go up as customers order: keep them current
+  useLive(async () => {
+    const { ok, status, data } = await getJson("/api/admin/coupons");
+    if (status === 401) return onAuthLost();
+    if (ok) setCoupons(data.coupons);
+  }, 60000);
 
   const set = (k) => (e) => {
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -40,6 +48,7 @@ export default function CouponsTab({ onAuthLost = () => {} }) {
 
   const add = async (e) => {
     e.preventDefault();
+    const formEl = e.currentTarget;
     setBusy(true);
     setMessage("");
     const { ok, status, data } = await postJson("/api/admin/coupons", form);
@@ -48,6 +57,7 @@ export default function CouponsTab({ onAuthLost = () => {} }) {
     if (!ok) {
       setErrors(data.fields || {});
       setMessage(data.error);
+      focusFirstError(formEl);
       return;
     }
     setErrors({});
@@ -86,17 +96,17 @@ export default function CouponsTab({ onAuthLost = () => {} }) {
       <form className="bento-card checkout-card coupon-admin-form" onSubmit={add} noValidate>
         <h2 className="checkout-heading">Add coupon</h2>
         <div className="form-grid">
-          {field("code", "Coupon code", <input id="cp-code" className="pm-input" value={form.code} onChange={set("code")} placeholder="e.g. birthday10" autoComplete="off" />)}
+          {field("code", "Coupon code", <input id="cp-code" className="pm-input" value={form.code} onChange={set("code")} placeholder="e.g. birthday10" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={30} />)}
           {field("type", "Discount type", (
             <select id="cp-type" className="pm-input" value={form.type} onChange={set("type")}>
               {Object.entries(COUPON_TYPES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           ))}
           {field("amount", form.type === "percent" ? "Coupon amount (%)" : "Coupon amount (₹)", (
-            <input id="cp-amount" className="pm-input" type="number" min="1" max={form.type === "percent" ? 100 : undefined} inputMode="numeric" value={form.amount} onChange={set("amount")} />
+            <input id="cp-amount" className="pm-input" type="number" min="1" max={form.type === "percent" ? 100 : 100000} step="1" inputMode="numeric" value={form.amount} onChange={set("amount")} />
           ))}
-          {field("minSpend", "Minimum spend (₹)", <input id="cp-minSpend" className="pm-input" type="number" min="0" inputMode="numeric" value={form.minSpend} onChange={set("minSpend")} placeholder="No minimum" />, true)}
-          {field("usageLimit", "Usage limit per coupon", <input id="cp-usageLimit" className="pm-input" type="number" min="1" inputMode="numeric" value={form.usageLimit} onChange={set("usageLimit")} placeholder="Unlimited usage" />, true)}
+          {field("minSpend", "Minimum spend (₹)", <input id="cp-minSpend" className="pm-input" type="number" min="0" max="1000000" step="1" inputMode="numeric" value={form.minSpend} onChange={set("minSpend")} placeholder="No minimum" />, true)}
+          {field("usageLimit", "Usage limit per coupon", <input id="cp-usageLimit" className="pm-input" type="number" min="1" max="100000" step="1" inputMode="numeric" value={form.usageLimit} onChange={set("usageLimit")} placeholder="Unlimited usage" />, true)}
           {field("expiresOn", "Coupon expiry date", <input id="cp-expiresOn" className="pm-input" type="date" min={todayInIndia()} value={form.expiresOn} onChange={set("expiresOn")} />, true)}
         </div>
         {message && <p className={errors && Object.keys(errors).length ? "form-error" : "muted"} role="status">{message}</p>}

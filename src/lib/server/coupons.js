@@ -43,6 +43,8 @@ export function checkCoupon(coupon, code, subtotal) {
   return discountFor(coupon, subtotal);
 }
 
+export const COUPON_LIMITS = { amount: 100000, minSpend: 1000000, usageLimit: 100000 };
+
 // Checks the admin's "Add coupon" form. Returns { coupon, errors }.
 export function validateNewCoupon(input) {
   const errors = {};
@@ -54,13 +56,24 @@ export function validateNewCoupon(input) {
   const usageLimit = num(input?.usageLimit);
   const expiresOn = typeof input?.expiresOn === "string" && input.expiresOn ? input.expiresOn : null;
 
-  if (!/^[a-z0-9_-]{3,30}$/.test(code)) errors.code = "Use 3–30 letters, numbers, - or _.";
+  if (!/^[a-z0-9_-]{3,30}$/.test(code)) errors.code = "Use 3–30 letters, numbers, - or _ (no spaces).";
   if (!COUPON_TYPES[type]) errors.type = "Choose a discount type.";
   if (!Number.isInteger(amount) || amount < 1) errors.amount = "Enter a whole number of at least 1.";
   else if (type === "percent" && amount > 100) errors.amount = "A percentage cannot be more than 100.";
-  if (minSpend !== null && (!Number.isInteger(minSpend) || minSpend < 0)) errors.minSpend = "Enter a whole number of rupees.";
-  if (usageLimit !== null && (!Number.isInteger(usageLimit) || usageLimit < 1)) errors.usageLimit = "Enter a whole number of at least 1.";
-  if (expiresOn !== null && !/^\d{4}-\d{2}-\d{2}$/.test(expiresOn)) errors.expiresOn = "Choose a date.";
+  else if (type === "fixed" && amount > COUPON_LIMITS.amount) errors.amount = "A fixed discount can be at most ₹1,00,000.";
+  if (minSpend !== null && (!Number.isInteger(minSpend) || minSpend < 0 || minSpend > COUPON_LIMITS.minSpend)) {
+    errors.minSpend = "Enter a whole number of rupees, up to ₹10,00,000.";
+  }
+  if (usageLimit !== null && (!Number.isInteger(usageLimit) || usageLimit < 1 || usageLimit > COUPON_LIMITS.usageLimit)) {
+    errors.usageLimit = "Enter a whole number from 1 to 1,00,000.";
+  }
+  if (expiresOn !== null) {
+    // a real calendar date (not 31 February), from today on
+    const real = /^\d{4}-\d{2}-\d{2}$/.test(expiresOn) && !Number.isNaN(Date.parse(`${expiresOn}T00:00:00Z`)) &&
+      new Date(`${expiresOn}T00:00:00Z`).toISOString().slice(0, 10) === expiresOn;
+    if (!real) errors.expiresOn = "Choose a date from the calendar.";
+    else if (expiresOn < todayInIndia()) errors.expiresOn = "Choose today or a later date.";
+  }
 
   return { coupon: { code, type, amount, minSpend: minSpend || null, usageLimit, expiresOn }, errors };
 }

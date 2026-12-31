@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getJson, postJson } from "../../../lib/client";
+import { charCount, focusFirstError, getJson, postJson } from "../../../lib/client";
+import { SETTINGS_LIMITS as L } from "../../../lib/catalog";
 
 const NEW_OUTLET = { name: "", tag: "", address: "", phone: "", mapUrl: "", pincode: "" };
 
@@ -57,6 +58,7 @@ export default function SettingsTab({ onAuthLost }) {
 
   const save = async (e) => {
     e.preventDefault();
+    const formEl = e.currentTarget;
     setBusy(true);
     setMessage("");
     const { phone1, phone2, ...rest } = form;
@@ -67,6 +69,7 @@ export default function SettingsTab({ onAuthLost }) {
       setErrors(data.fields || {});
       setMessage(data.error);
       setSaved(false);
+      focusFirstError(formEl);
       return;
     }
     setErrors({});
@@ -83,7 +86,17 @@ export default function SettingsTab({ onAuthLost }) {
     </div>
   );
   const text = (k, props = {}) => <input id={`st-${k}`} className="pm-input" value={form[k]} onChange={set(k)} {...props} />;
-  const area = (k, rows = 2) => <textarea id={`st-${k}`} className="pm-input" rows={rows} value={form[k]} onChange={set(k)} />;
+  // A longer text: no hard stop while typing or pasting, but a count that
+  // turns red past the limit (saving then says how much to shorten it)
+  const area = (k, rows, max) => {
+    const c = charCount(form[k], max);
+    return (
+      <>
+        <textarea id={`st-${k}`} className="pm-input" rows={rows} value={form[k]} onChange={set(k)} aria-describedby={`st-${k}-count`} />
+        <span id={`st-${k}-count`} className={`char-count${c.over ? " is-over" : ""}`} style={{ justifySelf: "end" }}>{c.text}</span>
+      </>
+    );
+  };
 
   return (
     <form className="admin-panel settings-form" onSubmit={save} noValidate>
@@ -93,7 +106,7 @@ export default function SettingsTab({ onAuthLost }) {
           This message moves across the dark strip at the very top of every page of the shop, above the logo and menu.
           Use it for news such as delivery areas, holidays or offers.
         </p>
-        {field("announcement", "Announcement text", area("announcement", 2))}
+        {field("announcement", "Announcement text", area("announcement", 2, L.announcement))}
         <div className="announce-preview" aria-hidden="true">
           <span className="announce-preview-label">How it looks on the website</span>
           <div className="announce-preview-site">
@@ -110,24 +123,24 @@ export default function SettingsTab({ onAuthLost }) {
         <h2 className="checkout-heading">Contact details</h2>
         <p className="muted">Shown at the bottom of every page, on the Contact page and in order emails.</p>
         <div className="form-grid">
-          {field("email", "Email address", text("email", { type: "email" }))}
-          {field("phone1", "Phone 1", text("phone1", { type: "tel" }))}
-          {field("phone2", "Phone 2 (optional)", text("phone2", { type: "tel" }))}
-          <div className="span-2">{field("address", "Address (shown at the bottom of every page)", area("address", 2))}</div>
+          {field("email", "Email address", text("email", { type: "email", maxLength: L.email, autoComplete: "off" }))}
+          {field("phone1", "Phone 1", text("phone1", { type: "tel", maxLength: L.phone, placeholder: "+91 86753 23232" }))}
+          {field("phone2", "Phone 2 (optional)", text("phone2", { type: "tel", maxLength: L.phone }))}
+          <div className="span-2">{field("address", "Address (shown at the bottom of every page)", area("address", 2, L.address))}</div>
         </div>
       </div>
 
       <div className="bento-card checkout-card">
         <h2 className="checkout-heading">Social links</h2>
         <div className="form-grid">
-          {field("instagramUrl", "Instagram page", text("instagramUrl", { type: "url", placeholder: "https://www.instagram.com/…" }), "Leave empty to hide the icon.")}
-          {field("facebookUrl", "Facebook page", text("facebookUrl", { type: "url", placeholder: "https://www.facebook.com/…" }), "Leave empty to hide the icon.")}
+          {field("instagramUrl", "Instagram page", text("instagramUrl", { type: "url", maxLength: L.url, placeholder: "https://www.instagram.com/…" }), "Leave empty to hide the icon.")}
+          {field("facebookUrl", "Facebook page", text("facebookUrl", { type: "url", maxLength: L.url, placeholder: "https://www.facebook.com/…" }), "Leave empty to hide the icon.")}
         </div>
       </div>
 
       <div className="bento-card checkout-card">
         <h2 className="checkout-heading">Delivery note</h2>
-        {field("deliveryNote", "Shown under “Same Day Delivery” on the Contact page", area("deliveryNote", 3))}
+        {field("deliveryNote", "Shown under “Same Day Delivery” on the Contact page", area("deliveryNote", 3, L.deliveryNote))}
       </div>
 
       <div className="bento-card checkout-card">
@@ -148,12 +161,12 @@ export default function SettingsTab({ onAuthLost }) {
               <fieldset key={i} className="outlet-box">
                 <legend>Outlet {i + 1}{b.name ? `: ${b.name}` : ""}</legend>
                 <div className="form-grid">
-                  {f("name", "Name")}
-                  {f("tag", "Area / landmark")}
-                  <div className="span-2">{f("address", "Address")}</div>
-                  {f("phone", "Phone", { type: "tel" })}
+                  {f("name", "Name", { maxLength: L.outletName })}
+                  {f("tag", "Area / landmark", { maxLength: L.outletTag })}
+                  <div className="span-2">{f("address", "Address", { maxLength: L.outletAddress })}</div>
+                  {f("phone", "Phone", { type: "tel", maxLength: L.phone })}
                   {f("pincode", "PIN code", { inputMode: "numeric", maxLength: 6 })}
-                  <div className="span-2">{f("mapUrl", "Google Maps link (optional)", { type: "url" })}</div>
+                  <div className="span-2">{f("mapUrl", "Google Maps link (optional)", { type: "url", maxLength: L.url })}</div>
                 </div>
                 <div className="outlet-actions">
                   <button type="button" className="btn btn-soft btn-sm" disabled={i === 0} onClick={() => moveOutlet(i, -1)} aria-label={`Move outlet ${i + 1} up`}>↑</button>

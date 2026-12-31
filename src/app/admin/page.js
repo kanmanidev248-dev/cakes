@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getJson, postJson } from "../../lib/client";
+import { useLive } from "../../lib/useLive";
 import CakesTab from "./_tabs/Cakes";
 import CouponsTab from "./_tabs/Coupons";
 import CustomersTab from "./_tabs/Customers";
@@ -136,6 +137,19 @@ export default function AdminPage() {
     setState("login");
   };
 
+  // The number beside "Orders": orders to prepare, wherever you are in the admin
+  const [toPrepare, setToPrepare] = useState(0);
+  const pulse = async () => {
+    const { ok, status, data } = await getJson("/api/admin/pulse");
+    if (status === 401) return authLost();
+    if (ok) setToPrepare(data.byStatus?.processing || 0);
+  };
+  useEffect(() => {
+    if (state === "ready") pulse();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, tab]);
+  useLive(pulse, 20000, state === "ready");
+
   const title = TABS.find(([id]) => id === tab)?.[1] || "Admin";
   const props = { onAuthLost: authLost, openOrders };
 
@@ -235,6 +249,9 @@ export default function AdminPage() {
             >
               <Icon name={id} />
               <span>{label}</span>
+              {id === "orders" && toPrepare > 0 && (
+                <span className="admin-nav-count" aria-label={`${toPrepare} to prepare`}>{toPrepare}</span>
+              )}
             </button>
           ))}
         </nav>

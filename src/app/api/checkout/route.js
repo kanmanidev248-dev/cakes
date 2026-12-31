@@ -34,6 +34,14 @@ export const POST = route(async (request) => {
   if (method === "razorpay" && !razorpayEnabled()) throw new HttpError(400, "Online payment is not available right now.");
 
   const { items, subtotal } = await priceCart(body.items);
+  // The browser says what total it showed. If a price changed since then (the
+  // admin edited a cake), stop: never charge an amount the customer did not see.
+  if (body.expectedSubtotal !== undefined && Number(body.expectedSubtotal) !== subtotal) {
+    return json(
+      { error: "Some prices changed while you were ordering. Please check the new total and place the order again.", priceChanged: true, subtotal },
+      409
+    );
+  }
   const user = await getSessionUser();
 
   // A Razorpay order the customer left unpaid to change their details is
