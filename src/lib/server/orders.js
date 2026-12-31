@@ -11,13 +11,17 @@ import { getSiteData } from "./site";
 const MAX_LINES = 30;
 const MAX_QTY = 20;
 
-export const ORDER_STATUSES = ["pending-payment", "processing", "completed", "cancelled"];
+// The order's stages, in order. "completed" is shown as Delivered.
+export const ORDER_STATUSES = ["pending-payment", "processing", "out-for-delivery", "completed", "cancelled"];
 export const STATUS_LABELS = {
   "pending-payment": "Pending payment",
-  processing: "Processing",
-  completed: "Completed",
+  processing: "Being prepared",
+  "out-for-delivery": "Out for delivery",
+  completed: "Delivered",
   cancelled: "Cancelled",
 };
+// Orders that count as sales (confirmed and not cancelled)
+export const CONFIRMED_STATUSES = ["processing", "out-for-delivery", "completed"];
 export const PAYMENT_LABELS = { cod: "Cash on delivery", razorpay: "Pay by Razorpay" };
 
 const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -130,9 +134,13 @@ const STATUS_EMAILS = {
     subject: (n) => `Your Call For Cake order #${n} is being prepared`,
     text: "Good news: we are now preparing your order.",
   },
+  "out-for-delivery": {
+    subject: (n) => `Your Call For Cake order #${n} is out for delivery`,
+    text: "Your cake is on its way! Please keep your phone close; our delivery person may call you when they arrive.",
+  },
   completed: {
-    subject: (n) => `Your Call For Cake order #${n} is complete`,
-    text: "Your order is complete. Thank you for ordering with us, we hope you enjoy your cake!",
+    subject: (n) => `Your Call For Cake order #${n} has been delivered`,
+    text: "Your order has been delivered. Thank you for ordering with us, we hope you enjoy your cake!",
   },
   cancelled: {
     subject: (n) => `Your Call For Cake order #${n} has been cancelled`,
@@ -144,6 +152,13 @@ const STATUS_EMAILS = {
   },
 };
 
+// "✓ Order received → ✓ Being prepared → ○ Out for delivery → ○ Delivered"
+export function stageLine(status) {
+  if (status === "cancelled" || status === "pending-payment") return "";
+  const steps = [["Order received", true], ["Being prepared", true], ["Out for delivery", status !== "processing"], ["Delivered", status === "completed"]];
+  return steps.map(([label, done]) => `${done ? "✓" : "○"} ${label}`).join(" → ");
+}
+
 // Tells the customer their order's status changed. Resolves to true when the
 // email was sent, false when it could not be (e.g. email not set up).
 export async function sendStatusEmail(order, orderUrl) {
@@ -153,8 +168,16 @@ export async function sendStatusEmail(order, orderUrl) {
   return sendMail({
     to: order.customer.email,
     subject: t.subject(order.number),
-    text: `Hello ${order.customer.firstName},\n\n${t.text}\n\nOrder status: ${STATUS_LABELS[order.status]}\n\n${orderText(order)}\n\nView your order: ${orderUrl}\n\nQuestions? Call ${brand.phones.map((p) => p.display).join(" / ")} or email ${brand.email}.\n\n${BRAND.name} – ${BRAND.tagline}`,
+    text: `Hello ${order.customer.firstName},\n\n${t.text}\n\nOrder status: ${STATUS_LABELS[order.status]}${stageLine(order.status) ? `\n${stageLine(order.status)}` : ""}\n\n${orderText(order)}\n\nView your order: ${orderUrl}\n\nQuestions? Call ${brand.phones.map((p) => p.display).join(" / ")} or email ${brand.email}.\n\n${BRAND.name} – ${BRAND.tagline}`,
   });
+}
+
+// The admin page's address, for the link in the shop's new-order email:
+// ADMIN_HOST if the admin page has its own address, else <shop>/admin
+function adminUrl(orderUrl) {
+  const shop = new URL(orderUrl);
+  const host = (process.env.ADMIN_HOST || "").trim().toLowerCase();
+  return host ? `${shop.protocol}//${host}/` : `${shop.origin}/admin`;
 }
 
 // Confirmation to the customer + new-order alert to the shop
@@ -171,7 +194,7 @@ export async function sendOrderEmails(order, orderUrl) {
       to: shopNotifyEmail(),
       replyTo: order.customer.email,
       subject: `New order #${order.number} – ${inr(order.total)} (${order.paymentMethod === "cod" ? "Cash on delivery" : "Paid online"})`,
-      text: body,
+      text: `${body}\n\nOpen the admin page to change its status (the customer is emailed at each step):\n${adminUrl(orderUrl)}`,
     }),
   ]);
 }

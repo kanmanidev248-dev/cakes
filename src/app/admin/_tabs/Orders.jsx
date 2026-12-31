@@ -27,7 +27,7 @@ export default function OrdersTab({ initialSearch = "", onAuthLost }) {
     setOrders((list) => (leaves ? list.filter((x) => x.id !== u.id) : list.map((x) => (x.id === u.id ? u : x))));
     const mail = {
       sent: ` ${u.customer.firstName} was emailed at ${u.customer.email}.`,
-      "not-set-up": " The customer was not emailed: email is not set up yet (RESEND_API_KEY).",
+      "not-set-up": " The customer was not emailed: email is not set up yet (SMTP_HOST or RESEND_API_KEY).",
       failed: " The email to the customer could not be sent.",
     }[emailed] || "";
     setNote(emailed || leaves ? `Order #${u.number} is now ${ORDER_STATUS_LABELS[u.status]}${leaves ? ", so it has left this list" : ""}.${mail}` : "");

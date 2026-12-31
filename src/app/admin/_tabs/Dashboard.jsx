@@ -31,7 +31,7 @@ export default function DashboardTab({ onAuthLost, openOrders }) {
   const stats = [
     ["Sales today", formatINR(data.today.sales), `${data.today.orders} order${data.today.orders === 1 ? "" : "s"} today`],
     ["Sales this month", formatINR(data.month.sales), `${data.month.orders} order${data.month.orders === 1 ? "" : "s"} this month`],
-    ["To prepare", String(s.processing || 0), "Orders in Processing", "processing"],
+    ["To prepare", String(s.processing || 0), `Being prepared · ${s["out-for-delivery"] || 0} out for delivery`, "processing"],
     ["Waiting for payment", String(s["pending-payment"] || 0), "Razorpay orders not paid yet", "pending-payment"],
   ];
 
@@ -46,7 +46,7 @@ export default function DashboardTab({ onAuthLost, openOrders }) {
           </div>
         ))}
       </div>
-      <p className="muted admin-note">Sales count Processing and Completed orders, by India time.</p>
+      <p className="muted admin-note">Sales count orders being prepared, out for delivery and delivered, by India time.</p>
 
       <div className="admin-two-col">
         <div className="bento-card checkout-card">

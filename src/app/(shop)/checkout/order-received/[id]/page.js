@@ -30,7 +30,9 @@ export default async function OrderReceivedPage({ params, searchParams }) {
     order.status === "cancelled"
       ? { eyebrow: "Order cancelled", title: ["Order", "cancelled"], text: `This order has been cancelled. Questions? Call us on ${callUs}.` }
       : order.status === "completed"
-        ? { eyebrow: "Order complete", title: ["Thank", "you!"], text: "Your order is complete. We hope you enjoyed your cake!" }
+        ? { eyebrow: "Order delivered", title: ["Thank", "you!"], text: "Your order has been delivered. We hope you enjoy your cake!" }
+        : order.status === "out-for-delivery"
+          ? { eyebrow: "Out for delivery", title: ["On its", "way!"], text: `Your cake is on its way. Please keep your phone close; we may call you when we arrive.` }
         : awaitingPayment
           ? { eyebrow: "Order received", title: ["Thank", "you!"], text: "Your order is waiting for payment." }
           : {
@@ -70,6 +72,26 @@ export default async function OrderReceivedPage({ params, searchParams }) {
             <li><span>Payment method</span><strong>{PAYMENT_LABELS[order.paymentMethod]}</strong></li>
             <li><span>Status</span><strong>{order.paymentStatus === "paid" ? "Paid · " : ""}{STATUS_LABELS[order.status]}</strong></li>
           </ul>
+
+          {/* Where the order is: received → being prepared → out for delivery → delivered */}
+          {order.status !== "cancelled" && !awaitingPayment && (
+            <ol className="order-stages bento-card" aria-label="Order progress">
+              {[
+                ["Order received", true],
+                ["Being prepared", true],
+                ["Out for delivery", order.status === "out-for-delivery" || order.status === "completed"],
+                ["Delivered", order.status === "completed"],
+              ].map(([label, done], n, all) => {
+                const current = done && !(all[n + 1] && all[n + 1][1]);
+                return (
+                  <li key={label} className={`order-stage${done ? " is-done" : ""}${current ? " is-current" : ""}`} aria-current={current ? "step" : undefined}>
+                    <span className="order-stage-dot" aria-hidden="true">{done ? "✓" : n + 1}</span>
+                    <span>{label}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
 
           <div className="bento-card checkout-card">
             <h2 className="checkout-heading">Order details</h2>

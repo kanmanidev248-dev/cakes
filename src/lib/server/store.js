@@ -352,7 +352,7 @@ const pg = {
     const { rows } = await q(
       `SELECT lower(customer->>'email') AS email,
               count(*) FILTER (WHERE status <> 'cancelled')::int AS orders,
-              coalesce(sum(total) FILTER (WHERE status IN ('processing', 'completed')), 0)::int AS spent,
+              coalesce(sum(total) FILTER (WHERE status IN ('processing', 'out-for-delivery', 'completed')), 0)::int AS spent,
               max(created_at) AS last_order,
               (array_agg(customer ORDER BY id DESC))[1] AS latest
        FROM cfc_orders GROUP BY 1`
@@ -612,7 +612,7 @@ const file = {
       const email = String(o.customer?.email || "").toLowerCase();
       const s = byEmail.get(email) || { email, orders: 0, spent: 0, lastOrderAt: o.createdAt, latest: o.customer };
       if (o.status !== "cancelled") s.orders += 1;
-      if (o.status === "processing" || o.status === "completed") s.spent += o.total;
+      if (o.status === "processing" || o.status === "out-for-delivery" || o.status === "completed") s.spent += o.total;
       if (o.createdAt > s.lastOrderAt) s.lastOrderAt = o.createdAt;
       s.latest = o.customer;
       byEmail.set(email, s);

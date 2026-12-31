@@ -1,17 +1,56 @@
-// Sends plain-text emails through Resend (https://resend.com) when
-// RESEND_API_KEY is set. Without it (development) the email is printed to the
-// server log instead, so nothing breaks while testing.
+// Sends plain-text emails:
+//  - through your own mail server (SMTP) when SMTP_HOST is set, e.g. Gmail,
+//    Zoho, Hostinger or your web host's mailbox;
+//  - else through Resend (https://resend.com) when RESEND_API_KEY is set;
+//  - else (development) the email is printed to the server log instead, so
+//    nothing breaks while testing.
 
+import nodemailer from "nodemailer";
 import { BRAND } from "../data";
 
 const FROM = () => process.env.MAIL_FROM || `${BRAND.name} <${BRAND.email}>`;
 export const shopNotifyEmail = () => process.env.ORDER_NOTIFY_EMAIL || BRAND.email;
 
+// Whether any way of sending email is set up (for "the customer was not emailed" notes)
+export const mailConfigured = () => Boolean(process.env.SMTP_HOST || process.env.RESEND_API_KEY);
+
+// One SMTP connection setup per server instance. Port 465 uses SSL from the
+// start; 587 (the default) upgrades to TLS. Time limits keep a slow mail
+// server from holding up the checkout.
+let smtp = null;
+function smtpTransport() {
+  if (smtp) return smtp;
+  const port = Number(process.env.SMTP_PORT) || 587;
+  const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : port === 465;
+  smtp = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port,
+    secure,
+    requireTLS: !secure && process.env.SMTP_REQUIRE_TLS !== "false",
+    auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS || "" } : undefined,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 20000,
+    disableFileAccess: true,
+    disableUrlAccess: true,
+  });
+  return smtp;
+}
+
 export async function sendMail({ to, subject, text, replyTo }) {
+  if (process.env.SMTP_HOST) {
+    try {
+      await smtpTransport().sendMail({ from: FROM(), to, subject, text, ...(replyTo ? { replyTo } : {}) });
+      return true;
+    } catch (err) {
+      console.error("[mail] SMTP send failed", err?.code || "", err?.response || err?.message || err);
+      return false;
+    }
+  }
   const key = process.env.RESEND_API_KEY;
   if (!key) {
     if (process.env.NODE_ENV === "production") {
-      console.warn(`[mail] RESEND_API_KEY not set; email to ${to} not sent: ${subject}`);
+      console.warn(`[mail] email not set up (SMTP_HOST or RESEND_API_KEY); email to ${to} not sent: ${subject}`);
     } else {
       console.log(`\n[mail] To: ${to}\nSubject: ${subject}\n\n${text}\n`);
     }

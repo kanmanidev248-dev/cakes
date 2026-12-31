@@ -1885,6 +1885,16 @@ footer[id] {
   transition: background 180ms ease;
 }
 .mini-qty button:hover { background: #fff; }
+/* Order page: received → being prepared → out for delivery → delivered */
+.order-stages { list-style: none; margin: 0; padding: 1rem 1.2rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+.order-stage { position: relative; display: grid; justify-items: center; gap: 0.4rem; text-align: center; font-size: 0.82rem; color: var(--cocoa-muted); }
+.order-stage + .order-stage::before { content: ""; position: absolute; top: 15px; right: 50%; width: 100%; height: 2px; background: var(--glaze-light); z-index: 0; }
+.order-stage.is-done + .order-stage.is-done::before { background: var(--berry); }
+.order-stage-dot { position: relative; z-index: 1; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: #fff; border: 2px solid var(--glaze-light); }
+.order-stage.is-done .order-stage-dot { background: var(--berry); border-color: var(--berry); color: #fff; }
+.order-stage.is-done { color: var(--cocoa); }
+.order-stage.is-current { font-weight: 700; color: var(--berry-dark, var(--berry)); }
+@media (max-width: 420px) { .order-stage { font-size: 0.72rem; } }
 /* at the 20-cake limit the + button is greyed out */
 .qty-stepper button:disabled,
 .mini-qty button:disabled { opacity: 0.35; cursor: not-allowed; background: transparent; }

@@ -32,8 +32,9 @@ export async function getJson(url) {
 
 export const ORDER_STATUS_LABELS = {
   "pending-payment": "Pending payment",
-  processing: "Processing",
-  completed: "Completed",
+  processing: "Being prepared",
+  "out-for-delivery": "Out for delivery",
+  completed: "Delivered",
   cancelled: "Cancelled",
 };
 

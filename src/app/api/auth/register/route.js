@@ -10,7 +10,24 @@ import {
   startSession,
   validatePassword,
 } from "../../../../lib/server/auth";
+import { sendMail, siteUrl } from "../../../../lib/server/mail";
+import { getSiteData } from "../../../../lib/server/site";
 import { isDuplicateError, store } from "../../../../lib/server/store";
+
+// "Welcome" email to a new customer. A failure is only logged: the account is made either way.
+async function sendWelcomeEmail(user, request) {
+  try {
+    const { brand } = await getSiteData();
+    const base = siteUrl(request);
+    await sendMail({
+      to: user.email,
+      subject: `Welcome to ${brand.name}`,
+      text: `Hello ${user.name},\n\nYour ${brand.name} account is ready. You can now order faster and follow your orders in My account:\n${base}/my-account\n\nWe will email you when we receive an order and at every step: being prepared, out for delivery and delivered.\n\nBrowse our cakes: ${base}/cakes\n\nQuestions? Call ${brand.phones.map((p) => p.display).join(" / ")} or email ${brand.email}.\n\n${brand.name} – ${brand.tagline}`,
+    });
+  } catch (err) {
+    console.error("[mail] welcome email failed", err);
+  }
+}
 
 export const runtime = "nodejs";
 
@@ -37,5 +54,6 @@ export const POST = route(async (request) => {
     throw err;
   }
   await startSession(user, true);
+  await sendWelcomeEmail(user, request);
   return json({ user: publicUser(user) });
 });

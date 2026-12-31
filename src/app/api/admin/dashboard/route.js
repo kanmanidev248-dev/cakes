@@ -1,14 +1,15 @@
 import { json, route } from "../../../../lib/server/api";
 import { HttpError, isAdmin } from "../../../../lib/server/auth";
 import { todayInIndia } from "../../../../lib/server/coupons";
+import { CONFIRMED_STATUSES } from "../../../../lib/server/orders";
 import { store } from "../../../../lib/server/store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Sales count confirmed orders only: Processing or Completed (not cancelled,
+// Sales count confirmed orders only: being prepared, out for delivery or delivered (not cancelled,
 // not waiting for an online payment). Days and months follow India time.
-const confirmed = (o) => o.status === "processing" || o.status === "completed";
+const confirmed = (o) => CONFIRMED_STATUSES.includes(o.status);
 const sum = (list) => list.reduce((s, o) => s + o.total, 0);
 
 export const GET = route(async () => {

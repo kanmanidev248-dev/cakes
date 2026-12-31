@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { formatINR, ORDER_STATUS_LABELS, postJson } from "../../../lib/client";
 
-export const STATUSES = ["pending-payment", "processing", "completed", "cancelled"];
+export const STATUSES = ["pending-payment", "processing", "out-for-delivery", "completed", "cancelled"];
 export const PAYMENT = { cod: "Cash on delivery", razorpay: "Pay by Razorpay" };
 
 export const when = (iso) =>
