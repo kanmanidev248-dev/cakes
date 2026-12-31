@@ -7,6 +7,7 @@ import { formatINR, useCart } from "../../../components/CartProvider";
 import { ORDER_STATUS_LABELS, formatDate, getJson, postJson } from "../../../lib/client";
 import { useLive } from "../../../lib/useLive";
 import { useTypedEntry } from "../../../lib/useTypedEntry";
+import PasswordInput from "../../../components/PasswordInput";
 
 function LoginForm() {
   const { setUser, showToast } = useCart();
@@ -35,7 +36,7 @@ function LoginForm() {
       </div>
       <div className="field">
         <label htmlFor="li-password">Password <span className="req">*</span></label>
-        <input id="li-password" type="password" className="pm-input" autoComplete="current-password" readOnly={entry.locked} required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+        <PasswordInput id="li-password" autoComplete="current-password" readOnly={entry.locked} required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
       </div>
       <label className="check-row">
         <input type="checkbox" checked={f.remember} onChange={(e) => setF({ ...f, remember: e.target.checked })} />
@@ -87,7 +88,7 @@ function RegisterForm({ highlight }) {
       </div>
       <div className="field">
         <label htmlFor="rg-password">Password <span className="req">*</span></label>
-        <input id="rg-password" type="password" className="pm-input" autoComplete="new-password" minLength={8} required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+        <PasswordInput id="rg-password" autoComplete="new-password" minLength={8} required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
         <span className="field-hint">At least 8 characters.</span>
       </div>
       <p className="privacy-note">
@@ -188,11 +189,11 @@ function AccountDetails() {
         <div className="form-grid">
           <div className="field">
             <label htmlFor="ad-cur">Current password <span className="opt">(leave blank to leave unchanged)</span></label>
-            <input id="ad-cur" type="password" className="pm-input" autoComplete="current-password" readOnly={entry.locked} value={f.currentPassword} onChange={(e) => setF({ ...f, currentPassword: e.target.value })} />
+            <PasswordInput id="ad-cur" autoComplete="current-password" readOnly={entry.locked} value={f.currentPassword} onChange={(e) => setF({ ...f, currentPassword: e.target.value })} />
           </div>
           <div className="field">
             <label htmlFor="ad-new">New password <span className="opt">(leave blank to leave unchanged)</span></label>
-            <input id="ad-new" type="password" className="pm-input" autoComplete="new-password" value={f.newPassword} onChange={(e) => setF({ ...f, newPassword: e.target.value })} />
+            <PasswordInput id="ad-new" autoComplete="new-password" value={f.newPassword} onChange={(e) => setF({ ...f, newPassword: e.target.value })} />
           </div>
         </div>
       </fieldset>

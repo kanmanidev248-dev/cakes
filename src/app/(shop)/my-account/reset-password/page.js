@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCart } from "../../../../components/CartProvider";
 import { postJson } from "../../../../lib/client";
+import PasswordInput from "../../../../components/PasswordInput";
 
 function ResetForm() {
   const params = useSearchParams();
@@ -46,12 +47,12 @@ function ResetForm() {
       <p className="muted">For {email}</p>
       <div className="field">
         <label htmlFor="rp-new">New password <span className="req">*</span></label>
-        <input id="rp-new" type="password" className="pm-input" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <PasswordInput id="rp-new" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
         <span className="field-hint">At least 8 characters.</span>
       </div>
       <div className="field">
         <label htmlFor="rp-confirm">Re-enter new password <span className="req">*</span></label>
-        <input id="rp-confirm" type="password" className="pm-input" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+        <PasswordInput id="rp-confirm" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}
       <button type="submit" className="btn btn-berry" disabled={busy}>{busy ? "Saving…" : "Save"}</button>

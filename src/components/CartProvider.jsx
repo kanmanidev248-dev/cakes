@@ -7,6 +7,7 @@ import { getVariantOptions, getVariantPrice } from "../lib/data";
 import { formatINR, getJson } from "../lib/client";
 import { useLive } from "../lib/useLive";
 import { useTypedEntry } from "../lib/useTypedEntry";
+import PasswordInput from "./PasswordInput";
 
 const CartContext = createContext(null);
 
@@ -777,9 +778,7 @@ export default function CartProvider({ children, site: siteFromServer }) {
               value={login.email}
               onChange={(e) => setLogin((l) => ({ ...l, email: e.target.value }))}
             />
-            <input
-              type="password"
-              className="pm-input"
+            <PasswordInput
               placeholder="Password"
               autoComplete="current-password"
               aria-label="Password"

@@ -2870,6 +2870,17 @@ html.scroll-locked body { overflow: hidden; }
 .field .opt { color: var(--cocoa-muted); font-weight: 500; }
 .field-hint { font-size: 0.76rem; color: var(--cocoa-muted); }
 .field-error { font-size: 0.78rem; font-weight: 600; color: var(--berry-dark); }
+/* Password boxes with an eye button to show or hide the password (shop and admin) */
+.pw-wrap { position: relative; }
+.pw-wrap .pm-input { display: block; width: 100%; padding-right: 3.2rem; }
+.pw-toggle {
+  position: absolute; top: 50%; right: 0.35rem; transform: translateY(-50%);
+  width: 40px; height: 40px; display: grid; place-items: center;
+  border: 0; border-radius: 12px; background: transparent; color: var(--cocoa-muted); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.pw-toggle:hover { color: var(--berry); background: var(--bg-blush); }
+.pw-toggle:focus-visible { outline: 2px solid var(--berry); outline-offset: 1px; }
 .field.has-error .pm-input { border-color: var(--berry); background: #fff7f9; }
 textarea.pm-input { resize: vertical; min-height: 90px; font: inherit; }
 .pm-input:disabled { opacity: 0.7; cursor: not-allowed; }
